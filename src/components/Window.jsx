@@ -184,7 +184,8 @@ const Window = ({ app, system, slot, onSnapPreview }) => {
                 {system.id === 'windows' && <AppIcon id={id} className="titlebar-icon" />}
                 <h2>{title}</h2>
                 {system.id === 'linux' && <OwnMenus id={id} joined />}
-                <Buttons title={title} maximized={win.maximized} {...FRAMES[system.id]} onClose={() => closeWindow(id)} onMinimize={minimize} onMaximize={() => toggleMaximize(id)} />
+                {/* While the page narrows to a phone, a window can be drawn once more before it goes. */}
+                <Buttons title={title} maximized={win.maximized} {...(FRAMES[system.id] ?? FRAMES.macos)} onClose={() => closeWindow(id)} onMinimize={minimize} onMaximize={() => toggleMaximize(id)} />
             </header>
             {system.id === 'windows' && <OwnMenus id={id} />}
             <div className="window-body" inert={!!slot}>

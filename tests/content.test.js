@@ -49,6 +49,9 @@ describe('images', () => {
         expect(sized(url, 'w_10')).toBe('https://res.cloudinary.com/me/image/upload/f_auto,q_auto,w_10/v177/portfolio/a.jpg');
         expect(sized(sized(url, 'w_10'), 'w_20')).toBe(sized(url, 'w_10'));
         expect(sized('/images/project-1.png')).toBe('/images/project-1.png');
+        const made = { '/images/a.png': 'a-12ab' };
+        expect(['w_240', 'w_960', 'w_9000'].map((w) => sized('/images/a.png', w, made))).toEqual(['/assets/a-12ab-320.webp', '/assets/a-12ab-960.webp', '/assets/a-12ab-1400.webp']);
+        expect(sized('/images/b.png', 'w_240', made)).toBe('/images/b.png');
     });
 });
 

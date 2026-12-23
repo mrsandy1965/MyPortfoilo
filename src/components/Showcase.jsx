@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { sized } from '#lib/image';
+import { SLIDE, sized } from '#lib/image';
 import { techOf } from '#lib/stack';
 import useWindowStore from '#store/window';
 
@@ -53,7 +53,7 @@ const Showcase = ({ projects }) => {
                         <button key={slug} type="button" className="slide" data-front={!steps} tabIndex={steps ? -1 : 0} aria-hidden={Math.abs(steps) > 2 || undefined}
                             aria-label={steps ? `Show ${title}` : `Open ${title}`} onClick={() => press(i)}
                             style={{ '--side': Math.sign(steps), '--far': Math.max(0, Math.abs(steps) - 1), '--away': Math.min(1, Math.abs(steps)), zIndex: 10 - Math.abs(steps), opacity: Math.abs(steps) > 2 ? 0 : 1 }}>
-                            <img src={sized(image, 'c_fill,g_north,w_1100,h_688')} alt="" draggable="false" onError={() => setBroken((all) => [...all, slug])} />
+                            <img src={sized(image, SLIDE)} fetchPriority={steps ? 'low' : 'high'} alt="" draggable="false" onError={() => setBroken((all) => [...all, slug])} />
                         </button>
                     );
                 })}
