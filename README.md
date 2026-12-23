@@ -149,7 +149,7 @@ All endpoints share the site's own address. In development, Vite forwards `/api`
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/health` | Check server health status |
+| `GET` | `/api/health` | Check the server and database, with the reason if the database fails |
 | `GET` | `/api/about` | Fetch about me details |
 | `GET` | `/api/projects` | Fetch all projects |
 | `GET` | `/api/blog-posts` | Fetch all blog posts (latest first) |

@@ -4,6 +4,7 @@ import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
 import { Readable } from 'stream';
 import prisma from './db.js';
+import findDatabaseProblem from './databaseProblem.js';
 
 const app = express();
 
@@ -50,17 +51,21 @@ const requireAdmin = (req, res, next) => {
 //  PUBLIC READ ROUTES
 // =====================
 
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
     const timestamp = new Date().toISOString();
-    console.log(`[HEALTH CHECK] - ${timestamp} - Server is healthy`);
-    res.status(200).json({ status: 'success', timestamp, message: 'Server is healthy' });
+    const problem = await findDatabaseProblem();
+    if (problem) {
+        return res.status(503).json({ status: 'error', timestamp, message: problem });
+    }
+    res.status(200).json({ status: 'success', timestamp, message: 'Server and database are healthy' });
 });
 
 app.get('/api/tech-stack', async (req, res) => {
     try {
         const techStack = await prisma.techStack.findMany({ orderBy: { id: 'asc' } });
         res.json(techStack);
-    } catch {
+    } catch (error) {
+        console.error(error);
         res.status(500).json({ error: 'Failed to fetch tech stack' });
     }
 });
@@ -69,7 +74,8 @@ app.get('/api/blog-posts', async (req, res) => {
     try {
         const posts = await prisma.blogPost.findMany({ orderBy: { id: 'desc' } });
         res.json(posts);
-    } catch {
+    } catch (error) {
+        console.error(error);
         res.status(500).json({ error: 'Failed to fetch blog posts' });
     }
 });
@@ -78,7 +84,8 @@ app.get('/api/gallery', async (req, res) => {
     try {
         const photos = await prisma.galleryPhoto.findMany({ orderBy: { id: 'asc' } });
         res.json(photos);
-    } catch {
+    } catch (error) {
+        console.error(error);
         res.status(500).json({ error: 'Failed to fetch gallery' });
     }
 });
@@ -87,7 +94,8 @@ app.get('/api/projects', async (req, res) => {
     try {
         const projects = await prisma.project.findMany({ orderBy: { id: 'asc' } });
         res.json(projects);
-    } catch {
+    } catch (error) {
+        console.error(error);
         res.status(500).json({ error: 'Failed to fetch projects' });
     }
 });
@@ -96,7 +104,8 @@ app.get('/api/socials', async (req, res) => {
     try {
         const socials = await prisma.socialProfile.findMany({ orderBy: { id: 'asc' } });
         res.json(socials);
-    } catch {
+    } catch (error) {
+        console.error(error);
         res.status(500).json({ error: 'Failed to fetch socials' });
     }
 });
