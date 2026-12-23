@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "prisma generate && node scripts/snapshot.js && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "start": "node server/index.js",
@@ -22,7 +22,6 @@
     "@tailwindcss/vite": "^4.1.18",
     "cloudinary": "^1.41.3",
     "clsx": "^2.1.1",
-    "cors": "^2.8.6",
     "dayjs": "^1.11.19",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",

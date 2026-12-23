@@ -9,22 +9,21 @@ const App = () => {
   const { activeLocation, setActiveLocation } = useLocationStore();
   const [loading, setLoading] = React.useState(true);
 
+  // Refresh the content in the background; the boot animation never waits for the API
   React.useEffect(() => {
-    const init = async () => {
-      // Start fetch and minimum timer in parallel
-      const minLoadTime = new Promise(resolve => setTimeout(resolve, 2000));
-      await Promise.all([fetchContent(), minLoadTime]);
-      setLoading(false);
-    };
-    init();
+    fetchContent();
+    const timer = setTimeout(() => setLoading(false), 2000);
+    return () => clearTimeout(timer);
   }, [fetchContent]);
 
-  // Sync activeLocation with fresh data when content is fetched
+  // Keep the folder open in Finder in step with refreshed content
   React.useEffect(() => {
-    if (!loading && activeLocation && locations.work && activeLocation.id === locations.work.id) {
-       setActiveLocation(locations.work);
-    }
-  }, [loading, locations.work, activeLocation, setActiveLocation]);
+    const folders = [...Object.values(locations), ...locations.work.children];
+    const fresh = folders.find((folder) =>
+      activeLocation?.dbId ? folder.dbId === activeLocation.dbId : folder.id === activeLocation?.id
+    );
+    if (fresh && fresh !== activeLocation) setActiveLocation(fresh);
+  }, [locations, activeLocation, setActiveLocation]);
 
   if (loading) return <LoadingScreen />;
 

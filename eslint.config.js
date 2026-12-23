@@ -9,7 +9,7 @@ export default defineConfig([
 
   // ---- Node.js server files ----
   {
-    files: ['server/**/*.js'],
+    files: ['server/**/*.js', 'api/**/*.js', 'scripts/**/*.js'],
     extends: [js.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,

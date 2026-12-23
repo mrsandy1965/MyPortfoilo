@@ -2,7 +2,7 @@
 
 A macOS-style interactive developer portfolio built with **React 19**, **Vite**, and **Tailwind CSS v4**, with a live backend powered by **Express** and **PostgreSQL** (via Prisma + Neon).
 
-> Live demo: _coming soon_
+> Live demo: [my-portfoilo-delta.vercel.app](https://my-portfoilo-delta.vercel.app)
 
 ---
 
@@ -18,7 +18,7 @@ A macOS-style interactive developer portfolio built with **React 19**, **Vite**,
 - 🍎 Apple-style animated boot / loading screen
 - 🔐 **Admin** portal for full content management (projects, blog, gallery, socials)
 - ☁️ **Cloudinary** integration for seamless image uploads in the Admin portal
-- ⚡ All data is live-synced from PostgreSQL on every load
+- ⚡ Saved content shows at once, then refreshes from PostgreSQL on every load
 
 ---
 
@@ -29,10 +29,15 @@ portfolio/
 ├── public/            # Static assets (app icons, images)
 ├── prisma/            # Prisma schema & migrations
 │   └── schema.prisma
-├── scripts/           # Database seed scripts
-│   └── seed.cjs
-├── server/            # Express REST API
+├── scripts/
+│   ├── seed.cjs       # Database seed
+│   └── snapshot.js    # Saves database content into the build
+├── api/               # Vercel Function that runs the Express app
 │   └── index.js
+├── server/            # Express REST API
+│   ├── app.js         # Routes
+│   ├── db.js          # Prisma client
+│   └── index.js       # Local development server
 └── src/
     ├── App.jsx        # Root app component
     ├── main.jsx       # Entry point
@@ -90,12 +95,6 @@ ADMIN_SECRET="your_secure_admin_token"
 CLOUDINARY_CLOUD_NAME="your_cloud_name"
 CLOUDINARY_API_KEY="your_api_key"
 CLOUDINARY_API_SECRET="your_api_secret"
-
-# Frontend URL (optional - for CORS in production)
-FRONTEND_URL="https://your-portfolio.vercel.app"
-
-# Server Port (optional - defaults to 3000)
-PORT=3000
 ```
 
 > **Tip:** Get a free connection string from [Neon](https://neon.tech/). Copy the **Prisma** connection string from your project dashboard.
@@ -109,7 +108,7 @@ npx prisma generate
 
 ### 5. Seed the database _(optional)_
 
-Populate with sample projects, blog posts, and gallery photos:
+Add the default social links from `src/constants/index.js`:
 
 ```bash
 npm run seed
@@ -139,18 +138,18 @@ Then open [http://localhost:5173](http://localhost:5173) in your browser.
 | `npm run server` | Start the Express API server |
 | `npm run build` | Build the frontend for production |
 | `npm run preview` | Preview the production build locally |
-| `npm run seed` | Seed the database with sample data |
+| `npm run seed` | Seed the database with the default social links |
 | `npm run lint` | Run ESLint |
 
 ---
 
 ## 🌐 API Endpoints
 
-All endpoints are served from `http://localhost:3000`.
+All endpoints share the site's own address. In development, Vite forwards `/api` to `http://localhost:3000`.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/health` | Check server health status |
+| `GET` | `/api/health` | Check the server and database, with the reason if the database fails |
 | `GET` | `/api/about` | Fetch about me details |
 | `GET` | `/api/projects` | Fetch all projects |
 | `GET` | `/api/blog-posts` | Fetch all blog posts (latest first) |
@@ -210,7 +209,7 @@ src="https://drive.google.com/file/d/YOUR_FILE_ID/preview"
 
 ### Manage content (projects, blog posts, photos)
 
-Open the **Admin** window from the Dock inside the running app. You can create, update, and delete all content directly in your database — no code edits needed.
+Type `admin` in the Terminal window inside the running app. You can create, update, and delete all content directly in your database — no code edits needed.
 
 ### Terminal commands
 
@@ -220,17 +219,11 @@ The built-in Terminal supports custom commands defined in `src/windows/Terminal.
 
 ## � Deployment
 
-### Frontend (e.g. Vercel / Netlify)
+The site and the API deploy together as one [Vercel](https://vercel.com/) project, with the database on [Neon](https://neon.tech/).
 
-1. Build the app: `npm run build`
-2. Deploy the `dist/` folder
-3. Set the API base URL to point to your deployed backend (update the fetch URLs or use an environment variable like `VITE_API_URL`)
-
-### Backend (e.g. Railway / Render)
-
-1. Set the `DATABASE_URL` and `PORT` environment variables
-2. Start command: `node server/index.js`
-3. Make sure `prisma generate` runs at build time (add to a `postinstall` script if needed)
+1. Import the repository into Vercel. `vercel.json` sets the framework and sends `/api` requests to the Express app.
+2. Add `DATABASE_URL`, `ADMIN_SECRET` and the three `CLOUDINARY_` variables to the project's environment variables. Use Neon's **pooled** connection string.
+3. Deploy. The build also saves a copy of the database content into the site, so visitors still see it if the API is down.
 
 ---
 

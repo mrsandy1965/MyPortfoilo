@@ -17,7 +17,7 @@ const Home = () => {
     useGSAP(() => {
         const instances = Draggable.create(".folder");
 return () => instances.forEach(i => { i.kill(); });
-    }, []);
+    }, { dependencies: [projects], revertOnUpdate: true });
   return (
     <section id="home">
         <ul>

@@ -7,11 +7,12 @@ import {
     blogPosts as initialBlogPosts,
     socials as initialSocials
 } from '#constants';
+import shrinkImage from './shrinkImage';
 
-const rawApi = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-// Sanitize rawApi in case Vercel env ends with /api or /
-const API = rawApi.replace(/\/api\/?$/, '').replace(/\/+$/, '');
-
+// Content saved at build time by scripts/snapshot.js (absent when the build had no database).
+const snapshot = Object.values(
+    import.meta.glob('../generated/content.json', { eager: true, import: 'default' })
+)[0];
 
 const mapProjectsToLocations = (projects) =>
     projects.map((p, index) => {
@@ -43,14 +44,64 @@ const mapProjectsToLocations = (projects) =>
         };
     });
 
+const ABOUT_PHOTO_NAMES = ['me.png', 'casual-me.png', 'conference-me.png'];
+const ABOUT_PHOTO_POSITIONS = ['top-10 left-5', 'top-28 right-72', 'top-52 left-80'];
+
+const buildAboutFiles = (about, currentFiles) => {
+    const photos = (about.photos || []).slice(0, ABOUT_PHOTO_NAMES.length).map((url, i) => ({
+        id: i + 1,
+        name: ABOUT_PHOTO_NAMES[i],
+        icon: url, // Show as Finder thumbnail
+        kind: 'file',
+        fileType: 'img',
+        position: ABOUT_PHOTO_POSITIONS[i],
+        imageUrl: url,
+    }));
+    const textFiles = currentFiles.filter((file) => file.fileType === 'txt').map((file) => ({
+        ...file,
+        subtitle: about.subtitle || 'Meet the Developer Behind the Code',
+        description: about.bio || [],
+        image: about.photos?.[0],
+    }));
+    return [...photos, ...textFiles];
+};
+
+// Copies whichever parts of the content are valid into the state and leaves the rest alone.
+const applyContent = (state, { techStack, blogPosts, gallery, socials, projects, about } = {}) => {
+    if (Array.isArray(techStack)) state.techStack = techStack;
+    if (Array.isArray(blogPosts)) state.blogPosts = blogPosts;
+    if (Array.isArray(gallery)) state.gallery = gallery;
+    if (Array.isArray(socials)) state.socials = socials;
+    if (Array.isArray(projects)) {
+        state.locations.work = { ...state.locations.work, children: mapProjectsToLocations(projects) };
+    }
+    if (about?.id) {
+        state.about = about;
+        state.locations.about = {
+            ...state.locations.about,
+            children: buildAboutFiles(about, state.locations.about.children),
+        };
+    }
+    return state;
+};
+
+const fetchJson = async (path) => {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`${path} returned ${res.status}`);
+    return res.json();
+};
+
 const useContentStore = create(
     immer((set, get) => ({
-        // Data
-        locations: initialLocations,
-        gallery: initialGallery,
-        techStack: initialTechStack,
-        blogPosts: initialBlogPosts,
-        socials: initialSocials,
+        // Data: the saved content first, then fetchContent() refreshes it
+        ...applyContent({
+            locations: { ...initialLocations },
+            gallery: initialGallery,
+            techStack: initialTechStack,
+            blogPosts: initialBlogPosts,
+            socials: initialSocials,
+            about: { name: 'Sandesh', subtitle: 'Meet the Developer Behind the Code', bio: [], photos: [] },
+        }, snapshot),
 
         isLoading: false,
         error: null,
@@ -60,15 +111,12 @@ const useContentStore = create(
         adminError: '',
         adminLoading: false,
 
-        // About Me
-        about: { name: 'Sandesh', subtitle: 'Meet the Developer Behind the Code', bio: [], photos: [] },
-
         setAdminToken: (token) => set((state) => { state.adminToken = token; state.adminError = ''; }),
 
         verifyAdminToken: async (token) => {
             set((state) => { state.adminLoading = true; state.adminError = ''; });
             try {
-                const res = await fetch(`${API}/api/admin/verify`, {
+                const res = await fetch(`/api/admin/verify`, {
                     method: 'POST',
                     headers: { 'X-Admin-Token': token },
                 });
@@ -84,67 +132,29 @@ const useContentStore = create(
         // ---- Fetch (public) ----
         fetchContent: async () => {
             set((state) => { state.isLoading = true; state.error = null; });
-            try {
-                const [techRes, blogRes, galleryRes, socialRes, projectRes, aboutRes] = await Promise.all([
-                    fetch(`${API}/api/tech-stack`),
-                    fetch(`${API}/api/blog-posts`),
-                    fetch(`${API}/api/gallery`),
-                    fetch(`${API}/api/socials`),
-                    fetch(`${API}/api/projects`),
-                    fetch(`${API}/api/about`),
-                ]);
-
-                const techStack = await techRes.json();
-                const blogPosts = await blogRes.json();
-                const gallery = await galleryRes.json();
-                const socials = await socialRes.json();
-                const projects = await projectRes.json();
-                const about = aboutRes.ok ? await aboutRes.json() : null;
-
-                set((state) => {
-                    state.techStack = Array.isArray(techStack) ? techStack : state.techStack;
-                    state.blogPosts = Array.isArray(blogPosts) ? blogPosts : state.blogPosts;
-                    state.gallery = Array.isArray(gallery) ? gallery : state.gallery;
-                    state.socials = Array.isArray(socials) ? socials : state.socials;
-                    if (about && about.id) {
-                        state.about = about;
-                        if (state.locations.about && state.locations.about.children) {
-                            state.locations.about.children = state.locations.about.children.map((child) => {
-                                const newChild = { ...child };
-                                if (newChild.name === "me.png") {
-                                    if (about.photos?.[0]) {
-                                        newChild.imageUrl = about.photos[0];
-                                        newChild.icon = about.photos[0]; // Show as Finder thumbnail
-                                    }
-                                } else if (newChild.name === "casual-me.png") {
-                                    if (about.photos?.[1]) {
-                                        newChild.imageUrl = about.photos[1];
-                                        newChild.icon = about.photos[1];
-                                    }
-                                } else if (newChild.name === "conference-me.png") {
-                                    if (about.photos?.[2]) {
-                                        newChild.imageUrl = about.photos[2];
-                                        newChild.icon = about.photos[2];
-                                    }
-                                } else if (newChild.name === "about-me.txt") {
-                                    newChild.subtitle = about.subtitle || "Meet the Developer Behind the Code";
-                                    newChild.description = about.bio || [];
-                                    if (about.photos?.[0]) newChild.image = about.photos[0];
-                                }
-                                return newChild;
-                            });
-                        }
-                    }
-                    if (state.locations.work && Array.isArray(projects)) {
-                        state.locations.work.children = mapProjectsToLocations(projects);
-                    }
-
-                    state.isLoading = false;
-                });
-            } catch (error) {
-                console.error('Failed to fetch content:', error);
-                set((state) => { state.isLoading = false; state.error = error.message; });
-            }
+            const paths = {
+                techStack: '/api/tech-stack',
+                blogPosts: '/api/blog-posts',
+                gallery: '/api/gallery',
+                socials: '/api/socials',
+                projects: '/api/projects',
+                about: '/api/about',
+            };
+            const keys = Object.keys(paths);
+            // One failed request must not discard the others
+            const results = await Promise.allSettled(keys.map((key) => fetchJson(paths[key])));
+            const content = {};
+            const errors = [];
+            results.forEach((result, i) => {
+                if (result.status === 'fulfilled') content[keys[i]] = result.value;
+                else errors.push(result.reason.message);
+            });
+            if (errors.length) console.error('Failed to fetch content:', errors.join('; '));
+            set((state) => {
+                applyContent(state, content);
+                state.isLoading = false;
+                state.error = errors[0] ?? null;
+            });
         },
 
         updateAbout: async (aboutData, newPhotos) => {
@@ -157,14 +167,14 @@ const useContentStore = create(
                 ...(aboutData.existingPhotos || []),
                 ...uploadedPhotos,
             ];
-            const res = await fetch(`${API}/api/about`, {
+            const res = await fetch(`/api/about`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify({ ...aboutData, photos: allPhotos }),
             });
             if (!res.ok) throw new Error('Failed to update about');
             const updated = await res.json();
-            set((state) => { state.about = updated; });
+            set((state) => { applyContent(state, { about: updated }); });
             return updated;
         },
 
@@ -172,8 +182,8 @@ const useContentStore = create(
         uploadImage: async (file) => {
             const token = get().adminToken;
             const formData = new FormData();
-            formData.append('image', file);
-            const res = await fetch(`${API}/api/upload`, {
+            formData.append('image', await shrinkImage(file));
+            const res = await fetch(`/api/upload`, {
                 method: 'POST',
                 headers: { 'X-Admin-Token': token },
                 body: formData,
@@ -189,7 +199,7 @@ const useContentStore = create(
             let imageUrl = projectData.imageUrl || '';
             if (imageFile) imageUrl = await get().uploadImage(imageFile);
 
-            const res = await fetch(`${API}/api/projects`, {
+            const res = await fetch(`/api/projects`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify({ ...projectData, imageUrl }),
@@ -200,7 +210,7 @@ const useContentStore = create(
 
         deleteProject: async (id) => {
             const token = get().adminToken;
-            const res = await fetch(`${API}/api/projects/${id}`, {
+            const res = await fetch(`/api/projects/${id}`, {
                 method: 'DELETE',
                 headers: { 'X-Admin-Token': token },
             });
@@ -214,7 +224,7 @@ const useContentStore = create(
             if (imageFile) imageUrl = await get().uploadImage(imageFile);
             const techArr = Array.isArray(projectData.techStack) ? projectData.techStack
                 : (projectData.techStack || '').split(',').map(t => t.trim()).filter(Boolean);
-            const res = await fetch(`${API}/api/projects/${id}`, {
+            const res = await fetch(`/api/projects/${id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify({
@@ -235,7 +245,7 @@ const useContentStore = create(
             let img = photoData.img || '';
             if (imageFile) img = await get().uploadImage(imageFile);
 
-            const res = await fetch(`${API}/api/gallery`, {
+            const res = await fetch(`/api/gallery`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify({ ...photoData, img }),
@@ -246,7 +256,7 @@ const useContentStore = create(
 
         deletePhoto: async (id) => {
             const token = get().adminToken;
-            const res = await fetch(`${API}/api/gallery/${id}`, {
+            const res = await fetch(`/api/gallery/${id}`, {
                 method: 'DELETE',
                 headers: { 'X-Admin-Token': token },
             });
@@ -258,7 +268,7 @@ const useContentStore = create(
             const token = get().adminToken;
             let img = photoData.img || '';
             if (imageFile) img = await get().uploadImage(imageFile);
-            const res = await fetch(`${API}/api/gallery/${id}`, {
+            const res = await fetch(`/api/gallery/${id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify({ ...photoData, img }),
@@ -288,7 +298,7 @@ const useContentStore = create(
             let image = postData.image || '';
             if (imageFile) image = await get().uploadImage(imageFile);
 
-            const res = await fetch(`${API}/api/blog-posts`, {
+            const res = await fetch(`/api/blog-posts`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify({ ...postData, image }),
@@ -299,7 +309,7 @@ const useContentStore = create(
 
         deleteBlogPost: async (id) => {
             const token = get().adminToken;
-            const res = await fetch(`${API}/api/blog-posts/${id}`, {
+            const res = await fetch(`/api/blog-posts/${id}`, {
                 method: 'DELETE',
                 headers: { 'X-Admin-Token': token },
             });
@@ -313,7 +323,7 @@ const useContentStore = create(
             if (imageFile) image = await get().uploadImage(imageFile);
             const tagsArr = Array.isArray(postData.tags) ? postData.tags
                 : (postData.tags || '').split(',').map(t => t.trim()).filter(Boolean);
-            const res = await fetch(`${API}/api/blog-posts/${id}`, {
+            const res = await fetch(`/api/blog-posts/${id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify({ ...postData, tags: tagsArr, image }),
@@ -325,7 +335,7 @@ const useContentStore = create(
         // ---- Tech Stack ----
         addTechItem: async (category, item) => {
             const token = get().adminToken;
-            const res = await fetch(`${API}/api/tech-stack`, {
+            const res = await fetch(`/api/tech-stack`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify({ category, item }),
@@ -336,7 +346,7 @@ const useContentStore = create(
 
         removeTechItem: async (category, item) => {
             const token = get().adminToken;
-            const res = await fetch(`${API}/api/tech-stack/item`, {
+            const res = await fetch(`/api/tech-stack/item`, {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify({ category, item }),
@@ -348,7 +358,7 @@ const useContentStore = create(
         // ---- Socials ----
         createSocial: async (socialData) => {
             const token = get().adminToken;
-            const res = await fetch(`${API}/api/socials`, {
+            const res = await fetch(`/api/socials`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify(socialData),
@@ -359,7 +369,7 @@ const useContentStore = create(
 
         deleteSocial: async (id) => {
             const token = get().adminToken;
-            const res = await fetch(`${API}/api/socials/${id}`, {
+            const res = await fetch(`/api/socials/${id}`, {
                 method: 'DELETE',
                 headers: { 'X-Admin-Token': token },
             });
@@ -369,7 +379,7 @@ const useContentStore = create(
 
         updateSocial: async (id, socialData) => {
             const token = get().adminToken;
-            const res = await fetch(`${API}/api/socials/${id}`, {
+            const res = await fetch(`/api/socials/${id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
                 body: JSON.stringify(socialData),
