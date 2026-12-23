@@ -8,7 +8,7 @@ const useDock = () => {
     const pinned = useDockApps();
     const front = frontWindow(windows);
     const items = [...pinned, ...apps.filter((app) => windows[app.id]?.open && !pinned.includes(app))]
-        .map(({ id, title }) => ({ id, title, open: !!windows[id]?.open, front: id === front }));
+        .map(({ id, title, last }) => ({ id, title, last, open: !!windows[id]?.open, front: id === front }));
     const press = (id) => {
         const win = windows[id];
         if (win?.open && !win.minimized && front !== id) focusWindow(id);

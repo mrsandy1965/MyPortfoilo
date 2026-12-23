@@ -8,10 +8,11 @@ Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** A
 
 ## What it does
 
+- A first screen with a hello that writes itself, the projects in a row that turns, and an email one press away
 - A home screen for each system: a menu bar and dock on macOS, a taskbar and Start menu on Windows, a top bar and side dock on Linux
 - A switch for the system on the home screen, in the control panel, in Settings, on a right-click, and in the Terminal (`system linux`)
 - Windows that drag, resize, snap to the edges, maximise and minimise
-- Menus that change with the app in front, a control panel, notifications that double as a tour, and widgets
+- Menus that change with the app in front, a control panel, notifications that double as a tour, and facts on the home screen that open where they come from
 - Mission Control for every open window, and a grid of all apps
 - Projects in a Finder: folders or a list, tags for each technology, and Quick Look with the Space key
 - A browser window that opens the live projects inside the desktop

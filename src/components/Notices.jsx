@@ -8,7 +8,7 @@ import usePrefs from '#store/prefs';
 import useUi from '#store/ui';
 import useWindowStore, { frontWindow } from '#store/window';
 
-const FIRST = 4000;
+const FIRST = 20000; // time to look around first
 const BETWEEN = 6000;
 const STAY = 9000;
 

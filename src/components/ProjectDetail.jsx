@@ -53,6 +53,10 @@ const ProjectDetail = ({ item, projects, onPick }) => {
                     <Layers project={project} projects={projects} onPick={onPick} />
                 </>
             )}
+            <footer className="project-end">
+                <p>Want to know how I built it, or need something like it?</p>
+                <button type="button" className="button button-main" onClick={() => openWindow('contact', slug)}>Email me about {title}</button>
+            </footer>
         </article>
     );
 };

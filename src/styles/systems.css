@@ -102,6 +102,15 @@
   height: auto;
 }
 
+.dock,
+.taskbar {
+  animation: bar-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.5s backwards;
+}
+
+@keyframes bar-in {
+  from { translate: 0 130%; }
+}
+
 .dock-item:active svg,
 .task:active svg {
   filter: brightness(0.8);
@@ -226,16 +235,12 @@
   --glass: rgb(32 34 40 / 0.82);
 }
 
-[data-system="windows"] .home {
-  padding: 10px 14px 10px 6px;
-}
-
-[data-system="windows"] .desk-icons {
-  order: -1;
-}
-
-[data-system="windows"] .home .intro {
-  padding-left: 14px;
+@media (min-width: 1001px) {
+  [data-system="windows"] .home {
+    grid-template: "icons intro work" minmax(0, 1fr) "facts facts facts" auto / auto minmax(330px, 5fr) minmax(0, 7fr);
+    padding-left: clamp(12px, 2vw, 34px);
+    padding-right: clamp(12px, 2vw, 34px);
+  }
 }
 
 .taskbar {
@@ -650,7 +655,12 @@
   from { transform: translateY(-130%); }
 }
 
+@keyframes side-in {
+  from { translate: -100% 0; }
+}
+
 [data-system="linux"] .dock {
+  animation-name: side-in;
   top: var(--top);
   bottom: 0;
   left: 0;

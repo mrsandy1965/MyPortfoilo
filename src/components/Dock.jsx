@@ -1,10 +1,12 @@
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import AppIcon from './AppIcon';
 import useDock from '#lib/useDock';
+import { useReducedMotion } from '#lib/useMedia';
 import useSystem from '#lib/useSystem';
 import useUi from '#store/ui';
 
 const REACH = 120;
+const HOP = [0, -16, 0, -6, 0].map((y) => ({ transform: `translateY(${y}px)`, easing: y ? 'ease-in' : 'ease-out' }));
 
 // Along the bottom on macOS, where icons near the pointer grow. Down the left side on Linux.
 const Dock = () => {
@@ -13,6 +15,11 @@ const Dock = () => {
     const system = useSystem();
     const { items, press, anyOpen } = useDock();
     const mac = system.id === 'macos';
+    const still = useReducedMotion();
+    const launch = (e, { id, open }) => {
+        if (mac && !open && !still) e.currentTarget.querySelector('svg').animate(HOP, { duration: 620 });
+        press(id);
+    };
 
     const grow = (e) => {
         if (!mac || e.pointerType !== 'mouse') return;
@@ -32,11 +39,14 @@ const Dock = () => {
     return (
         <nav className="dock" aria-label="Apps" ref={ref} onPointerMove={grow} onPointerLeave={settle}>
             {mac && all}
-            {items.map(({ id, title, open, front }) => (
-                <button key={id} type="button" className="dock-item" data-dock={id} data-open={open} data-front={front} onClick={() => press(id)}>
-                    <AppIcon id={id} />
-                    <span className="dock-label">{title}</span>
-                </button>
+            {items.map(({ id, title, open, front, last }) => (
+                <Fragment key={id}>
+                    <button type="button" className="dock-item" data-dock={id} data-open={open} data-front={front} onClick={(e) => launch(e, { id, open })}>
+                        <AppIcon id={id} />
+                        <span className="dock-label">{title}</span>
+                    </button>
+                    {last && <hr />}
+                </Fragment>
             ))}
             <hr />
             {mac && (

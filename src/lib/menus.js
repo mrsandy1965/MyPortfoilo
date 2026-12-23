@@ -75,7 +75,7 @@ export const buildMenus = (ctx) => {
                 ...(own.file ? [...own.file, null] : []),
                 { label: 'Open projects', run: () => openWindow('projects', null) },
                 { label: 'Open my résumé', run: () => openWindow('resume') },
-                { label: 'Write to me', run: () => openWindow('contact') },
+                { label: 'Email me', run: () => openWindow('contact') },
                 null,
                 { label: 'Close window', keys: 'alt W', disabled: !app, run: () => closeWindow(front) },
             ],

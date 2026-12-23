@@ -124,13 +124,13 @@
 }
 
 .button-glass {
-  background: rgb(24 24 62 / 0.42);
+  background: rgb(22 24 52 / 0.52);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
   color: #fff;
 }
 
 .button-glass:hover {
-  background: rgb(24 24 62 / 0.6);
+  background: rgb(22 24 52 / 0.7);
 }
 
 .segmented {
@@ -1045,6 +1045,7 @@ button.skill:hover {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -1065,4 +1066,68 @@ button.skill:hover {
 .entries .link {
   display: inline-block;
   margin-top: 6px;
+}
+
+/* ---- Writing an email ---- */
+
+.reasons legend {
+  margin-bottom: 7px;
+  font-weight: 560;
+}
+
+.compose .reasons label {
+  display: inline-block;
+  margin: 0 7px 7px 0;
+  cursor: pointer;
+}
+
+.reasons input {
+  position: absolute;
+  opacity: 0;
+}
+
+.reasons span {
+  display: block;
+  padding: 7px 15px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.reasons label:hover span {
+  background: var(--line);
+}
+
+.reasons input:checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.reasons input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.compose .actions {
+  margin-top: 4px;
+}
+
+.project-end {
+  margin-top: 40px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.project-end .button {
+  margin-top: 12px;
+}
+
+/* A page inside a window comes in from the side it was asked for. */
+.project,
+.finder-main > *:not(.project) {
+  animation: page-in 0.32s var(--ease);
+}
+
+@keyframes page-in {
+  from { transform: translateX(14px); opacity: 0; }
 }

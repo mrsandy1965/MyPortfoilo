@@ -11,19 +11,20 @@ import Wallpaper from '#components/Wallpaper';
 import useContentStore from '#store/content';
 import usePrefs from '#store/prefs';
 import useUi from '#store/ui';
-import { useIsDark, useIsPhone } from '#lib/useMedia';
+import { useIsDark, useIsPhone, useReducedMotion } from '#lib/useMedia';
 import useSystem from '#lib/useSystem';
 import useRoute from '#lib/useRoute';
 import { preloadViews } from '#windows';
 
 // The colour at the top of each wallpaper, for the browser's own bar.
-const COLORS = { waves: '#1b2c78', ribbons: '#072d6c', contours: '#2f0c2f', bubbles: '#223389', shapes: '#123c3a', hills: '#245e88' };
+const COLORS = { waves: '#1b2349', ribbons: '#072d6c', contours: '#2f0c2f', bubbles: '#222c60', shapes: '#14312f', hills: '#245e88' };
 
 const App = () => {
     const fetchContent = useContentStore((s) => s.fetchContent);
     const { theme, wallpaper } = usePrefs();
     const dark = useIsDark(theme);
     const phone = useIsPhone();
+    const still = useReducedMotion();
     const system = useSystem();
     const scene = wallpaper === 'auto' ? system.scene : wallpaper;
     const { overlay, look, starting, hide, toggle } = useUi();
@@ -54,7 +55,7 @@ const App = () => {
     return (
         <>
             <IconColors />
-            <Wallpaper scene={scene} />
+            <Wallpaper scene={scene} still={still} />
             {phone ? <PhoneHome /> : <Desktop />}
             {overlay === 'search' && <Spotlight onClose={hide} />}
             {overlay === 'launchpad' && <Apps onClose={hide} />}

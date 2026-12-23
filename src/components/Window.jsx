@@ -95,15 +95,17 @@ const Window = ({ app, system, slot, onSnapPreview }) => {
     // Fly out of, and back into, the app's dock icon.
     const fly = (reverse) => {
         const node = ref.current;
-        const target = dockTarget(id)?.getBoundingClientRect();
+        // A window opened from the desktop grows out of what was pressed there.
+        const source = !reverse && opener?.closest?.('.home') ? opener : dockTarget(id);
+        const target = source?.getBoundingClientRect();
         if (still || !node?.animate || !target) return Promise.resolve();
         const from = node.getBoundingClientRect();
         const dx = target.left + target.width / 2 - (from.left + from.width / 2);
         const dy = target.top + target.height / 2 - (from.top + from.height / 2);
-        const small = { transform: `translate(${dx}px, ${dy}px) scale(${Math.max(0.05, target.width / from.width)})`, opacity: 0 };
+        const small = { transform: `translate(${dx}px, ${dy}px) scale(${Math.min(0.9, Math.max(0.05, target.width / from.width))})`, opacity: 0 };
         const full = { transform: 'none', opacity: 1 };
         return node.animate(reverse ? [full, small] : [small, full], {
-            duration: reverse ? 240 : 280, easing: 'cubic-bezier(.2,.8,.2,1)',
+            duration: reverse ? 260 : 380, easing: 'cubic-bezier(.22,1,.36,1)',
         }).finished.catch(() => {});
     };
 

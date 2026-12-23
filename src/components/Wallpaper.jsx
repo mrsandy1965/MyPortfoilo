@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef } from 'react';
 
 // The desktop pictures, all drawn here. Each system starts with its own.
 const WIDTH = 1600;
@@ -9,25 +9,28 @@ const Fade = ({ id, stops, ...box }) => (
     <linearGradient id={id} {...box}>{stops.map(([offset, color, opacity = 1]) => <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity} />)}</linearGradient>
 );
 
+// A part that follows the pointer a little. The nearer it is, the more it moves.
+const Layer = ({ depth, children }) => <g className="layer" style={{ '--depth': depth }}>{children}</g>;
+
 /* Dunes: slopes that catch the last light on one side. */
-const DUNES = [['#ffc08a', '#f0708a'], ['#ff8f7d', '#c14b95'], ['#e65f8e', '#7a35a0'], ['#b04aa8', '#4a2a94'], ['#6d3bab', '#271f74'], ['#3a2c8e', '#120f45']];
+const DUNES = [['#e9b797', '#b07d93'], ['#cc9194', '#7f5a8c'], ['#a06f92', '#574683'], ['#705592', '#3a3470'], ['#4a427c', '#242652'], ['#2d2f5e', '#121530']];
 const dune = (i) => {
-    const base = 625 + i * 62;
+    const base = 700 + i * 52;
     const line = range(81, (k) => {
-        const x = (k / 80) * WIDTH;
-        const y = base - (120 - i * 9) * Math.sin(x / (330 - i * 14) + i * 1.9) - 46 * Math.sin(x / 151 + i * 3.1);
+        const x = -40 + (k / 80) * (WIDTH + 80);
+        const y = base - (92 - i * 8) * Math.sin(x / (330 - i * 14) + i * 1.9) - 26 * Math.sin(x / 191 + i * 3.1);
         return `${x} ${y.toFixed(1)}`;
     });
-    return `M0 ${HEIGHT}L${line.join('L')}L${WIDTH} ${HEIGHT}z`;
+    return `M-40 ${HEIGHT + 90}L${line.join('L')}L${WIDTH + 40} ${HEIGHT + 90}z`;
 };
 const Waves = () => (
     <>
         <defs>
-            <Fade id="w-sky" x1="0" y1="0" x2="0.3" y2="1" stops={[[0, '#16266e'], [0.42, '#4546ab'], [0.62, '#c0699f'], [0.78, '#ffc79a']]} />
+            <Fade id="w-sky" x1="0" y1="0" x2="0.3" y2="1" stops={[[0, '#1b2349'], [0.4, '#3d4577'], [0.62, '#8d7094'], [0.8, '#eebb9b']]} />
             {DUNES.map(([light, deep], i) => <Fade key={light} id={`w-${i}`} x1="0.1" y1="0" x2="0.5" y2="1" stops={[[0, light], [0.7, deep]]} />)}
         </defs>
         <rect width={WIDTH} height={HEIGHT} fill="url(#w-sky)" />
-        {DUNES.map(([light], i) => <path key={light} d={dune(i)} fill={`url(#w-${i})`} />)}
+        {DUNES.map(([light], i) => <Layer key={light} depth={(i + 1) / DUNES.length}><path className="rise" style={{ '--i': i }} d={dune(i)} fill={`url(#w-${i})`} /></Layer>)}
     </>
 );
 
@@ -43,7 +46,7 @@ const Ribbons = () => (
             <Fade id="r-band" x1="0" y1="1" x2="1" y2="0" stops={[[0, '#1258c9', 0.1], [0.35, '#2f8dff', 0.75], [0.62, '#a5e1ff', 0.95], [1, '#4d7dff', 0.5]]} />
         </defs>
         <rect width={WIDTH} height={HEIGHT} fill="url(#r-back)" />
-        <g fill="none" stroke="url(#r-band)">{range(22, (i) => <path key={i} d={ribbon(i)} strokeWidth={4 + 26 * Math.sin((i / 21) * Math.PI)} opacity={0.35 + 0.4 * Math.sin((i / 21) * Math.PI)} />)}</g>
+        <Layer depth={0.7}><g fill="none" stroke="url(#r-band)">{range(22, (i) => <path key={i} d={ribbon(i)} strokeWidth={4 + 26 * Math.sin((i / 21) * Math.PI)} opacity={0.35 + 0.4 * Math.sin((i / 21) * Math.PI)} />)}</g></Layer>
     </>
 );
 
@@ -60,19 +63,19 @@ const Contours = () => (
     <>
         <defs><Fade id="c-back" x1="0" y1="0" x2="1" y2="1" stops={[[0, '#2a0a2c'], [0.55, '#6b1a4c'], [1, '#d6491f']]} /></defs>
         <rect width={WIDTH} height={HEIGHT} fill="url(#c-back)" />
-        <g fill="#ffb27a" fillOpacity="0.045" stroke="#ffc9a6" strokeOpacity="0.28" strokeWidth="1.5">
+        <Layer depth={0.6}><g fill="#ffb27a" fillOpacity="0.045" stroke="#ffc9a6" strokeOpacity="0.28" strokeWidth="1.5">
             {range(13, (i) => <path key={i} d={contour(1130, 640, 60 + i * 52, 0.6)} />)}
             {range(7, (i) => <path key={i} d={contour(240, 900, 40 + i * 46, 2.4)} />)}
-        </g>
+        </g></Layer>
     </>
 );
 
 /* Bubbles: soft glass balls. */
-const BALLS = [[1090, 230, 210, '#ffb4d2', '#e0408f'], [560, 300, 150, '#ffe29a', '#ff8a3d'], [720, 700, 330, '#9fd0ff', '#3a5bea'], [1010, 860, 190, '#c9a6ff', '#7434e0']];
+const BALLS = [[1090, 230, 210, '#d9a9bd', '#9a5b86'], [560, 300, 150, '#ecc9a4', '#bd7f72'], [720, 700, 330, '#8ba6d6', '#3f569f'], [1010, 860, 190, '#ab9ad4', '#5f4c9c']];
 const Bubbles = () => (
     <>
         <defs>
-            <Fade id="b-back" x1="0" y1="0" x2="0.4" y2="1" stops={[[0, '#1d2f86'], [0.5, '#5a3fc0'], [1, '#141a55']]} />
+            <Fade id="b-back" x1="0" y1="0" x2="0.4" y2="1" stops={[[0, '#1e2a5c'], [0.5, '#46417f'], [1, '#171b42']]} />
             {BALLS.map(([, , r, light, deep]) => <radialGradient key={r} id={`b-${r}`} cx="0.32" cy="0.26" r="0.85"><stop offset="0" stopColor={light} /><stop offset="1" stopColor={deep} /></radialGradient>)}
         </defs>
         <rect width={WIDTH} height={HEIGHT} fill="url(#b-back)" />
@@ -91,12 +94,12 @@ const flower = (cx, cy, r, petals) => {
 };
 const Shapes = () => (
     <>
-        <rect width={WIDTH} height={HEIGHT} fill="#123c3a" />
-        <path d={flower(1040, 210, 230, 12)} fill="#1f5f58" />
-        <rect x="380" y="330" width="560" height="250" rx="125" transform="rotate(-32 660 455)" fill="#2c7a6d" />
-        <path d={flower(620, 830, 210, 8)} fill="#e7a93f" />
-        <rect x="860" y="600" width="330" height="330" rx="90" transform="rotate(18 1025 765)" fill="#c9553a" />
-        <circle cx="1330" cy="560" r="130" fill="#8fc7b5" />
+        <rect width={WIDTH} height={HEIGHT} fill="#14312f" />
+        <path d={flower(1040, 210, 230, 12)} fill="#1f4a45" />
+        <rect x="380" y="330" width="560" height="250" rx="125" transform="rotate(-32 660 455)" fill="#2b615a" />
+        <path d={flower(620, 830, 210, 8)} fill="#c79a55" />
+        <rect x="860" y="600" width="330" height="330" rx="90" transform="rotate(18 1025 765)" fill="#a35a47" />
+        <circle cx="1330" cy="560" r="130" fill="#7fa89b" />
     </>
 );
 
@@ -125,10 +128,32 @@ const Hills = () => (
 
 const SCENES = { waves: Waves, ribbons: Ribbons, contours: Contours, bubbles: Bubbles, shapes: Shapes, hills: Hills };
 
-const Wallpaper = memo(({ scene }) => {
+const EASE = 0.07;
+
+const Wallpaper = memo(({ scene, still }) => {
     const Scene = SCENES[scene];
+    const ref = useRef(null);
+    useEffect(() => {
+        if (still || !window.matchMedia('(pointer: fine)').matches) return;
+        let frame = 0;
+        let x = 0;
+        let to = 0;
+        const step = () => {
+            x += (to - x) * EASE;
+            const done = Math.abs(to - x) < 0.002;
+            ref.current.style.setProperty('--x', (done ? to : x).toFixed(4));
+            frame = done ? 0 : requestAnimationFrame(step);
+        };
+        const move = (e) => {
+            if (e.target.closest?.('.window')) return; // nothing drifts while someone works in a window
+            to = 1 - (2 * e.clientX) / window.innerWidth;
+            frame ||= requestAnimationFrame(step);
+        };
+        window.addEventListener('pointermove', move);
+        return () => { window.removeEventListener('pointermove', move); cancelAnimationFrame(frame); };
+    }, [still]);
     return (
-        <svg className="wallpaper" data-scene={scene} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true"><Scene /></svg>
+        <svg ref={ref} className="wallpaper" data-scene={scene} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true"><Scene /></svg>
     );
 });
 

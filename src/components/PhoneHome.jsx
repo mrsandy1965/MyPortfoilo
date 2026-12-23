@@ -2,8 +2,7 @@ import { Suspense, useEffect, useRef } from 'react';
 import { ArrowLeft, ChevronLeft, Search, Smartphone } from 'lucide-react';
 import AppIcon from './AppIcon';
 import Intro from './Intro';
-import FeaturedWidget from './widgets/FeaturedWidget';
-import NowWidget from './widgets/NowWidget';
+import Showcase from './Showcase';
 import useProjects from '#lib/useProjects';
 import useStart from '#lib/useStart';
 import useUi from '#store/ui';
@@ -15,7 +14,7 @@ import { views } from '#windows';
 const HOME = ['flow', 'racer', 'regression', 'opensource', 'browser', 'terminal', 'settings'];
 const DOCK = ['projects', 'about', 'resume', 'contact'];
 const pick = (ids) => ids.map((id) => apps.find((app) => app.id === id));
-const today = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'long' });
+const today = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 
 const Screen = ({ app, android }) => {
     const closeAll = useWindowStore((s) => s.closeAll);
@@ -57,7 +56,7 @@ const PhoneHome = () => {
                         <button type="button" className="phone-search" onClick={() => start(other.id)}><Smartphone aria-hidden="true" />Look like {other.title}</button>
                     </div>
                     <Intro />
-                    <div className="phone-widgets"><NowWidget /><FeaturedWidget projects={projects} /></div>
+                    <Showcase projects={projects} />
                     <nav className="phone-apps" aria-label="Apps">
                         {pick(HOME).map(icon)}
                         <button type="button" onClick={() => show('launchpad')}><AppIcon id="launchpad" /><span>All apps</span></button>

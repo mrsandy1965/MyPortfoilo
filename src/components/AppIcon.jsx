@@ -6,15 +6,15 @@ const gear = Array.from({ length: 8 }, (_, i) => `rotate(${i * 45} 32 32)`);
 // white on a coloured tile, or the app's own colour where the tile is light or, as on Windows, missing.
 // `tile: 'light'` is a pale tile, `tile: 'solid'` keeps its tile on every system.
 const art = {
-    projects: { colors: ['#5cb8ff', '#1467dc'], draw: ({ main, soft }) => <>
+    projects: { colors: ['#6ab7f7', '#1f66cc'], draw: ({ main, soft }) => <>
         <path d="M12 20a4 4 0 0 1 4-4h10.5l5 5H48a4 4 0 0 1 4 4v8H12z" fill={soft} />
         <path d="M12 29a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v16a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill={main} />
     </> },
-    about: { colors: ['#ffb45e', '#ee5a24'], draw: ({ main }) => <>
+    about: { colors: ['#f7b77a', '#d9683a'], draw: ({ main }) => <>
         <circle cx="32" cy="23.5" r="9.5" fill={main} />
         <path d="M14 51c0-9.5 8-14.5 18-14.5S50 41.5 50 51z" fill={main} />
     </> },
-    resume: { colors: ['#8fa1c4', '#4d5f86'], draw: ({ main, cut }) => <>
+    resume: { colors: ['#93a2c0', '#4a5a80'], draw: ({ main, cut }) => <>
         <path d="M21 10h15l11 11v30a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" fill={main} />
         <path d="M36 10v8a3 3 0 0 0 3 3h8z" fill={cut} opacity="0.45" />
         <path d="M24 31h17M24 38h17M24 45h10" stroke={cut} strokeWidth="3" strokeLinecap="round" /><circle cx="26" cy="22" r="3" fill={cut} />
@@ -24,7 +24,7 @@ const art = {
         <path d="M10 32h44M32 10c-14 13-14 31 0 44M32 10c14 13 14 31 0 44" fill="none" stroke="#fff" strokeWidth="2" opacity="0.6" />
         <path d="m45 19-9 17-17 9 9-17z" fill="#fff" /><path d="m45 19-9 17-8-8z" fill="#ff5a36" />
     </> },
-    flow: { colors: ['#b48cff', '#6330dc'], draw: ({ main, soft }) => <>
+    flow: { colors: ['#ab92ee', '#5b3cbf'], draw: ({ main, soft }) => <>
         <path d="M22 32h9m0 0c5 0 3-13 9-13m-9 13c5 0 3 13 9 13" fill="none" stroke={soft} strokeWidth="3.5" />
         <rect x="11" y="24" width="15" height="16" rx="4.5" fill={main} /><rect x="38" y="11" width="15" height="16" rx="4.5" fill={main} /><rect x="38" y="37" width="15" height="16" rx="4.5" fill={main} />
     </> },
@@ -38,7 +38,7 @@ const art = {
         <path d="m20 43 30-27" stroke={main} strokeWidth="5" strokeLinecap="round" />
         <g fill="#2a62e8"><circle cx="24" cy="31" r="3.6" /><circle cx="33" cy="41" r="3.6" /><circle cx="35" cy="21" r="3.6" /><circle cx="45" cy="31" r="3.6" /></g>
     </> },
-    opensource: { colors: ['#43d17f', '#0f8b4c'], draw: ({ main, soft }) => <>
+    opensource: { colors: ['#5cc48a', '#177a4c'], draw: ({ main, soft }) => <>
         <path d="M21 20v24M21 27c0 10 22 4 22 13" fill="none" stroke={soft} strokeWidth="4.5" strokeLinecap="round" />
         <circle cx="21" cy="17" r="6.5" fill={main} /><circle cx="21" cy="47" r="6.5" fill={main} /><circle cx="43" cy="43" r="6.5" fill={main} />
     </> },
@@ -46,7 +46,7 @@ const art = {
         <path d="m16 22 10 9-10 9" fill="none" stroke="#5df2a0" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M32 42h15" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" />
     </> },
-    contact: { colors: ['#3fe0c5', '#058c9c'], draw: ({ main, cut }) => <>
+    contact: { colors: ['#58cdbd', '#0d7f8c'], draw: ({ main, cut }) => <>
         <rect x="11" y="17" width="42" height="31" rx="5" fill={main} />
         <path d="m14 21 15.5 13a4 4 0 0 0 5 0L50 21" fill="none" stroke={cut} strokeWidth="3" strokeLinecap="round" />
     </> },
@@ -57,14 +57,14 @@ const art = {
         <rect x="10" y="14" width="44" height="36" rx="6" fill="#45b4f5" /><circle cx="42" cy="25" r="5" fill={main} />
         <path d="M10 42l13-14 11 12 6-6 14 13a6 6 0 0 1-6 3H16a6 6 0 0 1-6-6z" fill="#17915a" />
     </> },
-    reading: { colors: ['#ff86a8', '#dc2f62'], draw: ({ main, soft }) => <>
+    reading: { colors: ['#ef8fa8', '#bf3a62'], draw: ({ main, soft }) => <>
         <path d="M31 19c-5-3.5-11-4.5-19-4v30c8-.5 14 .5 19 4z" fill={main} /><path d="M33 19c5-3.5 11-4.5 19-4v30c-8-.5-14 .5-19 4z" fill={soft} />
     </> },
     settings: { colors: ['#b3bccb', '#667084'], draw: ({ main, cut }) => <>
         <g fill={main}>{gear.map((turn) => <rect key={turn} x="27.5" y="9" width="9" height="12" rx="2.5" transform={turn} />)}<circle cx="32" cy="32" r="16.5" /></g>
         <circle cx="32" cy="32" r="7" fill={cut} />
     </> },
-    launchpad: { colors: ['#6f7cf7', '#3a3fc4'], draw: ({ main, soft }) => <>
+    launchpad: { colors: ['#7f8ae6', '#3c43a8'], draw: ({ main, soft }) => <>
         {Array.from({ length: 9 }, (_, i) => <rect key={i} x={13.5 + (i % 3) * 14} y={13.5 + Math.floor(i / 3) * 14} width="9" height="9" rx="3" fill={i % 2 ? soft : main} />)}
     </> },
     mission: { colors: ['#8a9ab8', '#46546f'], draw: ({ main, soft }) => <>
@@ -102,6 +102,8 @@ export const IconColors = () => (
             <linearGradient key={id} id={`icon-${id}`} x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stopColor={top} /><stop offset="1" stopColor={bottom} /></linearGradient>
         ))}
         <linearGradient id="icon-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.55" /><stop offset="0.4" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <linearGradient id="icon-white" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="54"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#dfe5f1" /></linearGradient>
+        <filter id="icon-lift" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" floodColor="#0a1230" floodOpacity="0.34" /></filter>
     </svg>
 );
 
@@ -111,12 +113,13 @@ const AppIcon = ({ id, className }) => {
     const own = `url(#icon-${id})`;
     const free = system === 'windows' && tile !== 'solid';
     const onColor = !free && tile !== 'light';
-    const drawing = draw(onColor ? { main: '#fff', soft: 'rgb(255 255 255 / 0.6)', cut: colors[1] } : { main: own, soft: colors[0], cut: '#fff' });
+    // White drawings stand a little above their tile.
+    const drawing = draw(onColor ? { main: 'url(#icon-white)', soft: 'rgb(255 255 255 / 0.6)', cut: colors[1] } : { main: own, soft: colors[0], cut: '#fff' });
     const shape = TILE[system];
     return (
         <svg viewBox={system === 'windows' ? '7 7 50 50' : '0 0 64 64'} className={className} aria-hidden="true" focusable="false">
             {!free && shape({ fill: tile === 'light' ? 'url(#icon-paper)' : own })}
-            {system === 'android' ? <g transform="translate(5.8 5.8) scale(0.82)">{drawing}</g> : drawing}
+            <g filter={onColor ? 'url(#icon-lift)' : undefined} transform={system === 'android' ? 'translate(5.8 5.8) scale(0.82)' : undefined}>{drawing}</g>
             {['macos', 'ios'].includes(system) && <path d={squircle} fill="none" stroke="url(#icon-edge)" strokeWidth="1.2" transform="translate(0.6 0.6) scale(0.981)" />}
         </svg>
     );
