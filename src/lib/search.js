@@ -1,22 +1,27 @@
+import { techOf } from './stack.js';
 import { splitProjectName, slugify } from './text.js';
 
 // Everything the search box can find, from the content that is on the site.
-export const buildIndex = ({ content, apps, actions }) => {
+export const buildIndex = ({ content, apps, actions, history = [] }) => {
     const { projects = [], techStack = [], socials = [], blogPosts = [] } = content;
     return [
         ...projects.map((p) => {
             const { title, subtitle } = splitProjectName(p.name);
             return {
                 key: `project-${p.id}`, title, kind: 'Project', icon: 'projects',
-                words: [subtitle, ...(p.techStack ?? [])].join(' '),
+                words: [subtitle, ...techOf(p)].join(' '),
                 body: (p.description ?? []).join(' '),
                 open: ['projects', slugify(title)],
             };
         }),
         ...apps.filter((a) => a.id !== 'admin').map((a) => ({
             key: `app-${a.id}`, title: a.title, kind: 'App', icon: a.id,
-            words: { resume: 'resume cv pdf', about: 'bio education experience', contact: 'email message hire', photos: 'gallery pictures' }[a.id] ?? '',
+            words: { resume: 'resume cv pdf', about: 'bio education experience', contact: 'email message hire', photos: 'gallery pictures', robot: 'robotics line follower simulation pid controller sensors tune' }[a.id] ?? '',
             open: [a.id, null],
+        })),
+        ...history.map((entry) => ({
+            key: `history-${slugify(entry.title)}`, title: entry.title, kind: entry.kind ?? 'Experience', icon: 'about',
+            words: [entry.place, entry.words, entry.dates].join(' '), body: entry.note, open: ['about', slugify(entry.title)],
         })),
         ...techStack.flatMap(({ category, items }) => items.map((item) => ({
             key: `skill-${category}-${item}`, title: item, kind: 'Skill', icon: 'about', words: category, open: ['about', null],

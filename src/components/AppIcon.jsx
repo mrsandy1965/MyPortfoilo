@@ -16,6 +16,13 @@ const art = {
         <rect x="21" y="25" width="14" height="4" rx="2" fill="#15211e" />
         <path d="M22 35h19M22 41h19M22 47h12" stroke="#93a099" strokeWidth="2.5" strokeLinecap="round" />
     </>],
+    robot: ['#2b8fc4', <>
+        <path d="M0 45c14 1 18-5 26-5s18 6 38 2" fill="none" stroke="#f3f5ef" strokeWidth="6" />
+        <rect x="19" y="13" width="26" height="29" rx="5" fill="#1f4fd8" stroke="#fff" strokeWidth="2.5" />
+        <rect x="11" y="19" width="6" height="18" rx="2.5" fill="#15211e" /><rect x="47" y="19" width="6" height="18" rx="2.5" fill="#15211e" />
+        <circle cx="26" cy="22" r="3" fill="#ff4b33" /><circle cx="38" cy="22" r="3" fill="#ff4b33" />
+        <rect x="25" y="30" width="14" height="6" rx="1.5" fill="#ffc61a" />
+    </>],
     photos: ['#e4572e', <>
         <rect x="12" y="15" width="40" height="34" rx="4" fill="#fff" />
         <rect x="16" y="19" width="32" height="26" rx="1.5" fill="#bfe3f5" />

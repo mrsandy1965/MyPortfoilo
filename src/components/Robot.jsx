@@ -1,9 +1,10 @@
 import { forwardRef } from 'react';
 
 // Top view of a two-wheel line follower, pointing right. The origin is the middle of the wheel axle.
-const Robot = forwardRef(function Robot({ still = false }, ref) {
+const Robot = forwardRef(function Robot({ still = false, ...events }, ref) {
     return (
-        <g ref={ref} className="robot">
+        <g ref={ref} className="robot" {...events}>
+            <circle r="30" fill="transparent" />
             <g fill="#15211e">
                 <rect x="-11" y="-24" width="22" height="8" rx="2.5" />
                 <rect x="-11" y="16" width="22" height="8" rx="2.5" />

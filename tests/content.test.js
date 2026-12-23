@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { formatDate, hostOf, safeHref, slugify, splitProjectName } from '../src/lib/text.js';
 import { sized } from '../src/lib/image.js';
 import { buildIndex, search } from '../src/lib/search.js';
+import { layersOf, projectsWith, techOf } from '../src/lib/stack.js';
+import { education, experience } from '../src/data/profile.js';
 import { complete, resolvePath, run } from '../src/lib/shell.js';
 import { buildPlainContent } from '../scripts/pageContent.js';
 import { apps } from '../src/constants/index.js';
@@ -47,22 +49,40 @@ describe('images', () => {
 });
 
 describe('search', () => {
-    const index = buildIndex({ content, apps, actions: [] });
+    const index = buildIndex({ content, apps, actions: [], history: [...experience, education] });
     it('finds projects by name and by technology', () => {
         expect(search(index, 'mess')[0].title).toBe('Messmatee');
         expect(search(index, 'prisma')[0].title).toBe('Messmatee');
         expect(search(index, 'resume')[0].title).toBe('Résumé');
         expect(search(index, 'zzz')).toEqual([]);
     });
+    it('finds experience', () => {
+        for (const query of ['internship', 'iris', 'c++', 'machine learning', 'robomaze']) {
+            expect(search(index, query)[0]?.open[0], query).toBe('about');
+        }
+    });
     it('keeps Admin out of the results', () => {
         expect(search(index, 'admin').some((item) => item.title === 'Admin')).toBe(false);
     });
 });
 
+describe('technologies', () => {
+    it('reads them from the description when none are saved', () => {
+        expect(techOf({ techStack: [], description: ['A shop (React, Node.js, MongoDB, Socket.io). Reacts quickly to every express order.'] }))
+            .toEqual(['React.js', 'Node.js', 'Express', 'Socket.io', 'MongoDB']);
+        expect(techOf(content.projects[0])).toEqual(['Next.js', 'Prisma']);
+    });
+    it('sorts them into layers and finds shared ones', () => {
+        expect(layersOf(content.projects[0]).map(({ id }) => id)).toEqual(['browser', 'data']);
+        expect(layersOf({ techStack: ['Zig'] })[0].id).toBe('other');
+        expect(projectsWith([{ techStack: ['React'] }, { techStack: ['Vue'] }], 'React.js')).toHaveLength(1);
+    });
+});
+
 describe('terminal', () => {
     const ctx = () => ({
-        content, apps, profile: { name: 'Sandesh Lendve' }, openApp: vi.fn(), closeApp: vi.fn(),
-        prefs: { speed: 110, setTheme: vi.fn(), setMat: vi.fn(), setRunning: vi.fn(), setSpeed: vi.fn(), resetTrack: vi.fn() },
+        content, apps, profile: { name: 'Sandesh Lendve' }, experience, education, openApp: vi.fn(), closeApp: vi.fn(),
+        prefs: { speed: 110, setTuning: vi.fn(), setTheme: vi.fn(), setMat: vi.fn(), setRunning: vi.fn(), setSpeed: vi.fn(), resetTrack: vi.fn() },
     });
     it('walks the files', () => {
         expect(run('ls projects', { ctx: ctx() }).out).toEqual(['messmatee/', 'engagecart/']);
@@ -85,6 +105,9 @@ describe('terminal', () => {
         const c = ctx();
         run('robot faster', { ctx: c });
         expect(c.prefs.setSpeed).toHaveBeenCalledWith(150);
+        run('robot tune 14 0', { ctx: c });
+        expect(c.prefs.setTuning).toHaveBeenCalledWith({ kp: 14, kd: 0 });
+        expect(run('robot tune fast', { ctx: c }).out[0]).toMatch('Usage');
     });
     it('treats built-in object names as unknown commands', () => {
         expect(run('constructor', { ctx: ctx() }).out[0]).toMatch('command not found');

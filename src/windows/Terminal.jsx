@@ -3,7 +3,7 @@ import useContentStore from '#store/content';
 import usePrefs from '#store/prefs';
 import useWindowStore from '#store/window';
 import { apps } from '#constants';
-import { profile } from '#data/profile';
+import { education, experience, profile } from '#data/profile';
 import { complete, run } from '#lib/shell';
 import { safeHref } from '#lib/text';
 
@@ -13,6 +13,7 @@ const Line = ({ line, onOpen }) => {
     if (typeof line === 'string') return <p>{line}</p>;
     if (line.href) return <p><a href={safeHref(line.href)} target="_blank" rel="noopener noreferrer">{line.text}</a></p>;
     if (line.app) return <p><button type="button" onClick={() => onOpen(line.app, line.param)}>{line.text}</button></p>;
+    if (line.name) return <p className="terminal-pair"><span>{line.name}</span><span>{line.text}</span></p>;
     return <p data-tone={line.tone}>{line.text}</p>;
 };
 
@@ -27,7 +28,7 @@ const Terminal = () => {
     const [recall, setRecall] = useState(0); // how many commands back the arrow keys have gone
     const screen = useRef(null);
     const field = useRef(null);
-    const ctx = { content, profile, apps, prefs, openApp: openWindow, closeApp: closeWindow };
+    const ctx = { content, profile, experience, education, apps, prefs, openApp: openWindow, closeApp: closeWindow };
 
     useEffect(() => { field.current?.focus({ preventScroll: true }); }, []);
     useEffect(() => { screen.current?.scrollTo(0, screen.current.scrollHeight); }, [log]);

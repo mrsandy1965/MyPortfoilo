@@ -17,9 +17,10 @@ export const fullArea = () => {
 };
 
 // Opens each window to the right of the introduction, cascading so none hides another completely.
-export const placeWindow = ({ width, height }, openCount, view) => {
+export const placeWindow = ({ width, height, side }, openCount, view) => {
     const w = Math.min(width, view.w - EDGE * 2);
     const h = Math.min(height, view.h - DOCK - EDGE);
+    if (side === 'right') return { x: view.w - w - EDGE, y: view.y + EDGE, w, h };
     const shift = (openCount % 5) * 28;
     const x = Math.min(view.w - w - EDGE, Math.max(EDGE, (view.w - w) * 0.72 + shift));
     const y = Math.min(view.y + view.h - DOCK - h, view.y + EDGE + shift);

@@ -1,14 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Robot from './Robot';
+import Stations from './Stations';
 import usePrefs from '#store/prefs';
+import useWindowStore from '#store/window';
+import { live, recordOffset, useRun } from '#lib/live';
 import { useIsPhone, useReducedMotion } from '#lib/useMedia';
-import { defaultTrack } from '#lib/tracks';
+import { buildTrack } from '#lib/tracks';
 import {
-    TAPE_WIDTH, createRobot, isLoop, lineLength, nearestStart, needsRescue, smoothPath, startOfLine, stepRobot, thinPoints,
+    OBSTACLE_RADIUS, TAPE_WIDTH, createRobot, isLoop, lineLength, nearestStart, needsRescue, smoothPath, startOfLine, stepRobot, thinPoints,
 } from '#lib/robot';
 
 const STEP = 1 / 120;
 const SHORTEST_LINE = 140;
+const SAMPLE = 10;
+const MARGIN = 28;
 
 // Paints the line into a small picture, so the sensors can look up any point quickly.
 const paintSensorMap = (d, width, height) => {
@@ -29,17 +34,72 @@ const paintSensorMap = (d, width, height) => {
     };
 };
 
+const samplePath = (d) => {
+    if (!d) return [];
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    const length = path.getTotalLength();
+    const count = Math.max(2, Math.round(length / SAMPLE));
+    return Array.from({ length: count }, (_, i) => {
+        const { x, y } = path.getPointAtLength((i / count) * length);
+        return { x, y };
+    });
+};
+
+// Keeps the time and works out how much of the line the robot has driven.
+const createLap = (samples) => {
+    let seen = new Uint8Array(samples.length);
+    let count = 0;
+    let time = 0;
+    let missed = 0;
+    let steps = 0;
+    const lap = { last: null, best: null, station: null };
+    return {
+        lap,
+        step(robot, dt) {
+            time += dt;
+            if (robot.mode === 'follow') { missed += Math.abs(robot.error) * 14; steps += 1; }
+        },
+        look(robot, stops) {
+            samples.forEach((p, i) => {
+                if (!seen[i] && Math.abs(p.x - robot.x) < 15 && Math.abs(p.y - robot.y) < 15) { seen[i] = 1; count += 1; }
+            });
+            if (count >= samples.length * 0.95) {
+                lap.last = time;
+                lap.best = Math.min(time, lap.best ?? Infinity);
+                seen = new Uint8Array(samples.length);
+                count = 0;
+                time = 0;
+            }
+            const at = stops.findIndex((i) => Math.hypot(samples[i].x - robot.x, samples[i].y - robot.y) < 20);
+            if (at >= 0) lap.station = at;
+        },
+        facts() {
+            const miss = steps ? missed / steps : 0;
+            if (steps > 600) { missed /= 2; steps /= 2; }
+            return { covered: count / samples.length, lapTime: time, lastLap: lap.last, bestLap: lap.best, miss, station: lap.station };
+        },
+    };
+};
+
+const clampTo = (area) => ({ x, y }) => ({
+    x: Math.max(area.x + MARGIN, Math.min(area.x + area.w - MARGIN, x)),
+    y: Math.max(area.y + MARGIN, Math.min(area.y + area.h - MARGIN, y)),
+});
+
 // The desktop surface: a cutting mat with a tape line, and a robot that follows whatever line is on it.
-const Mat = ({ area, covered }) => {
+// `area` is where the line may go, `trackArea` the part of it that windows leave free.
+const Mat = ({ area, trackArea = area, covered, stations, quiet }) => {
     const phone = useIsPhone();
     const still = useReducedMotion();
-    const { running, speed, trackId, setCustomTrack } = usePrefs();
+    const { running, motionAllowed, speed, tuning, track, obstacle, drawTrack, setObstacle } = usePrefs();
+    const openWindow = useWindowStore((s) => s.openWindow);
+    const { report, restart } = useRun();
     const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight });
-    const [drawn, setDrawn] = useState(null); // { points, trackId } while the visitor's own line is on the mat
     const [sketch, setSketch] = useState(null);
     const robotRef = useRef(null);
-    const stateRef = useRef(null);
     const sketchRef = useRef(null);
+    const settings = useRef({});
 
     useEffect(() => {
         const update = () => setSize({ w: window.innerWidth, h: window.innerHeight });
@@ -47,12 +107,22 @@ const Mat = ({ area, covered }) => {
         return () => window.removeEventListener('resize', update);
     }, []);
 
-    const custom = drawn?.trackId === trackId ? drawn.points : null;
-    const points = custom ?? (area ? defaultTrack(area, phone) : null);
-    const closed = custom ? isLoop(custom) : true;
+    const points = track.points ?? (trackArea ? buildTrack(track.id, trackArea, phone) : null);
+    const closed = track.points ? isLoop(track.points) : true;
     const path = points ? smoothPath(points, closed) : '';
+    const samples = useMemo(() => samplePath(path), [path]);
+    const stops = useMemo(
+        () => (samples.length ? stations.map((_, i) => Math.floor(((i + 0.5) / stations.length) * samples.length)) : []),
+        [samples, stations],
+    );
+
+    // Tuning can change on any frame, so the loop below reads it from here and never has to restart.
+    useEffect(() => {
+        settings.current = { speed: phone ? speed * 0.75 : speed, tuning, obstacle, stops };
+    }, [phone, speed, tuning, obstacle, stops]);
 
     const place = useCallback((robot) => {
+        live.robot = robot;
         const node = robotRef.current;
         if (!node) return;
         node.setAttribute('transform', `translate(${robot.x.toFixed(1)} ${robot.y.toFixed(1)}) rotate(${(robot.heading * 180 / Math.PI).toFixed(1)})`);
@@ -61,47 +131,56 @@ const Mat = ({ area, covered }) => {
         });
     }, []);
 
+    const lapRef = useRef(null);
     // Put the robot at the start whenever the line changes.
     useEffect(() => {
-        if (!path) return;
-        stateRef.current = createRobot(startOfLine(points));
-        place(stateRef.current);
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- `path` is `points` in text form
-    }, [path, place]);
+        if (!samples.length) return;
+        live.samples = samples;
+        lapRef.current = createLap(samples);
+        restart();
+        place(createRobot(startOfLine(samples)));
+    }, [samples, place, restart]);
 
-    const moving = running && !still && !covered && !sketch;
+    const moving = running && (!still || motionAllowed) && !covered && !sketch;
     useEffect(() => {
-        if (!moving || !path) return;
+        if (!moving || !samples.length) return;
         const sense = paintSensorMap(path, size.w, size.h);
         let frame;
         let last = performance.now();
         let debt = 0;
+        let ticks = 0;
         const tick = (now) => {
             debt = Math.min(0.1, debt + (now - last) / 1000);
             last = now;
-            let robot = stateRef.current;
+            let { robot } = live;
             while (debt >= STEP) {
-                robot = stepRobot(robot, sense, STEP, phone ? speed * 0.75 : speed);
-                if (needsRescue(robot)) robot = createRobot(nearestStart(points, robot));
+                robot = stepRobot(robot, sense, STEP, settings.current);
+                if (needsRescue(robot)) robot = createRobot(nearestStart(samples, robot));
+                lapRef.current.step(robot, STEP);
                 debt -= STEP;
             }
-            stateRef.current = robot;
             place(robot);
+            recordOffset(robot.mode === 'follow' ? robot.error : NaN);
+            lapRef.current.look(robot, settings.current.stops);
+            ticks += 1;
+            if (ticks % 12 === 0) report(lapRef.current.facts());
             frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(frame);
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- `path` is `points` in text form
-    }, [moving, path, size.w, size.h, speed, phone, place]);
+    }, [moving, path, samples, size.w, size.h, place, report]);
+
+    const clamp = area ? clampTo(area) : (p) => p;
+    const pointOf = (e) => clamp({ x: e.clientX, y: e.clientY });
 
     const startLine = (e) => {
         if (e.button !== 0 || !e.isPrimary) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        sketchRef.current = [{ x: e.clientX, y: e.clientY }];
+        sketchRef.current = [pointOf(e)];
     };
     const extendLine = (e) => {
         if (!sketchRef.current) return;
-        const next = thinPoints([...sketchRef.current, { x: e.clientX, y: e.clientY }]);
+        const next = thinPoints([...sketchRef.current, pointOf(e)]);
         if (next.length === sketchRef.current.length) return;
         sketchRef.current = next;
         setSketch(next);
@@ -113,23 +192,43 @@ const Mat = ({ area, covered }) => {
         if (!line || lineLength(line) < SHORTEST_LINE) return;
         // A hand rarely stops exactly where it started, so the overlap at the end of a loop is cut off.
         while (isLoop(line) && Math.hypot(line.at(-1).x - line[0].x, line.at(-1).y - line[0].y) < 24) line.pop();
-        setDrawn({ points: line, trackId });
-        setCustomTrack(true);
+        drawTrack(line);
     };
     const cancelLine = () => { sketchRef.current = null; setSketch(null); };
+
+    const stop = (e) => e.stopPropagation();
+    const holdObstacle = (e) => { stop(e); e.currentTarget.setPointerCapture(e.pointerId); };
+    const moveObstacle = (e) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) { stop(e); setObstacle(pointOf(e)); }
+    };
 
     const sketchPath = sketch && sketch.length > 1 ? smoothPath(sketch) : null;
 
     return (
-        <div className="mat" onPointerDown={startLine} onPointerMove={extendLine} onPointerUp={finishLine} onPointerCancel={cancelLine}>
-            <svg width={size.w} height={size.h} aria-hidden="true">
-                {path && !sketchPath && (
-                    <path key={path} className="tape" d={path} pathLength="1" strokeWidth={TAPE_WIDTH} />
-                )}
-                {sketchPath && <path className="tape tape-sketch" d={sketchPath} strokeWidth={TAPE_WIDTH} />}
-                {path && !sketchPath && <Robot ref={robotRef} still={still} />}
-            </svg>
-        </div>
+        <>
+            <div className="mat" onPointerDown={startLine} onPointerMove={extendLine} onPointerUp={finishLine} onPointerCancel={cancelLine}>
+                <svg width={size.w} height={size.h} aria-hidden="true">
+                    {path && !sketchPath && (
+                        <path key={path} className="tape" d={path} pathLength="1" strokeWidth={TAPE_WIDTH} />
+                    )}
+                    {sketchPath && <path className="tape tape-sketch" d={sketchPath} strokeWidth={TAPE_WIDTH} />}
+                    {!sketchPath && stops.map((i, n) => (
+                        <circle key={stations[n].id} className="stop-dot" cx={samples[i].x} cy={samples[i].y} r={phone ? 5 : 8} />
+                    ))}
+                    {obstacle && !sketchPath && (
+                        <g className="obstacle" transform={`translate(${obstacle.x} ${obstacle.y})`} onPointerDown={holdObstacle} onPointerMove={moveObstacle}>
+                            <circle r="26" fill="transparent" />
+                            <rect x={-OBSTACLE_RADIUS} y={-OBSTACLE_RADIUS} width={OBSTACLE_RADIUS * 2} height={OBSTACLE_RADIUS * 2} rx="4" fill="#e4572e" />
+                            <circle r="11" fill="#f3f5ef" /><circle r="7" fill="#e4572e" /><circle r="2.5" fill="#15211e" />
+                        </g>
+                    )}
+                    {path && !sketchPath && <Robot ref={robotRef} still={still} onPointerDown={stop} onClick={() => openWindow('robot')} />}
+                </svg>
+            </div>
+            {!phone && !sketchPath && samples.length > 0 && (
+                <Stations stations={stations} stops={stops} samples={samples} area={area} quiet={quiet} />
+            )}
+        </>
     );
 };
 

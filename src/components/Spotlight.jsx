@@ -6,6 +6,7 @@ import usePrefs from '#store/prefs';
 import useWindowStore from '#store/window';
 import useDockApps from '#lib/useDockApps';
 import { buildIndex, search } from '#lib/search';
+import { education, experience } from '#data/profile';
 import { safeHref } from '#lib/text';
 
 const Spotlight = ({ onClose }) => {
@@ -18,7 +19,7 @@ const Spotlight = ({ onClose }) => {
     const { setTheme, running, setRunning } = usePrefs();
 
     const index = useMemo(() => buildIndex({
-        content, apps,
+        content, apps, history: [...experience, education],
         actions: [
             { key: 'dark', title: 'Switch to dark', words: 'theme appearance night', run: () => setTheme('dark') },
             { key: 'light', title: 'Switch to light', words: 'theme appearance day', run: () => setTheme('light') },
@@ -50,7 +51,7 @@ const Spotlight = ({ onClose }) => {
             <div className="spotlight-box">
                 <label className="spotlight-field">
                     <Search aria-hidden="true" />
-                    <input autoFocus type="text" value={query} placeholder="Search projects, skills and links"
+                    <input autoFocus type="text" value={query} placeholder="Search projects, experience and skills"
                         role="combobox" aria-expanded="true" aria-controls="spotlight-list" aria-autocomplete="list"
                         aria-activedescendant={results[picked] ? `result-${picked}` : undefined}
                         onChange={(e) => { setQuery(e.target.value); setPicked(0); }} onKeyDown={onKeyDown} />

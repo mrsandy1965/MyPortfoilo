@@ -5,6 +5,7 @@ const loaders = {
     projects: () => import('./Projects.jsx'),
     about: () => import('./About.jsx'),
     resume: () => import('./Resume.jsx'),
+    robot: () => import('./RobotLab.jsx'),
     photos: () => import('./Photos.jsx'),
     reading: () => import('./Reading.jsx'),
     terminal: () => import('./Terminal.jsx'),

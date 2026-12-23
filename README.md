@@ -1,6 +1,6 @@
 # Sandesh Lendve, portfolio
 
-A portfolio that works like a desktop. The desktop is a cutting mat with a line of tape on it, and a small line-following robot drives along the line. Draw a new line and the robot follows that one instead.
+A portfolio that works like a desktop. The desktop is a cutting mat with a line of tape on it, and a small line-following robot drives along the line. Projects and experience are stops along it. Draw a new line and the robot, and the stops, move to that one.
 
 Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** API and **PostgreSQL** (Prisma and Neon) running as a Vercel Function.
 
@@ -10,9 +10,11 @@ Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** A
 
 - Windows that drag, resize, snap to the edges, maximise and minimise into the dock
 - A separate phone layout: a home screen with full-screen apps, where the back button works
-- Projects, About, Résumé, Photos, Reading list, Terminal and Contact
+- Robot lab: live sensor readings, steering (Kp, Kd) and speed controls, lap times, practice lines and an obstacle to go round
+- Projects that show how each one is put together, with every technology linked to the projects that use it
+- About, Résumé, Photos, Terminal and Contact. The Reading list opens from search or the Terminal
 - Search with ⌘K or Ctrl+K
-- Light and dark appearance, four mat colours and robot controls in Settings
+- Light and dark appearance, four mat colours in Settings
 - A link for every view, such as `/#/projects/engagecart`
 - Admin for editing all content: open `/#/admin`, or type `admin` in the Terminal
 - Saved content shows at once, then refreshes from the database
@@ -25,7 +27,7 @@ prisma/            Database schema
 scripts/           Seed, build-time content snapshot, sharing tags and the no-JavaScript page
 src/components/    Desktop, phone home screen, windows, dock, mat, search
 src/windows/       One file per app
-src/lib/           Robot, terminal, search, routing and text helpers
+src/lib/           Robot, stops along the line, terminal, search, routing and text helpers
 src/store/         Content, open windows and visitor settings
 src/data/          Facts from the résumé (experience and education)
 tests/             Unit and API tests

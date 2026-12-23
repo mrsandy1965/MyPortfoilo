@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Maximize2, Minus, X } from 'lucide-react';
+import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
 import useWindowStore, { frontWindow, fullArea, workArea } from '#store/window';
 import { useReducedMotion } from '#lib/useMedia';
 import { views } from '#windows';
@@ -40,6 +40,7 @@ const Window = ({ app, onSnapPreview }) => {
     const ref = useRef(null);
     const drag = useRef(null);
     const [live, setLive] = useState(null); // the position while it is being dragged or resized
+    const [opener] = useState(() => (document.activeElement?.closest('.window') ? null : document.activeElement));
     const View = views[id];
 
     const view = workArea();
@@ -68,6 +69,14 @@ const Window = ({ app, onSnapPreview }) => {
     useEffect(() => {
         if (active && !ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true });
     }, [active]);
+
+    // When the window goes away, the keyboard goes back to whatever opened it.
+    useEffect(() => {
+        return () => queueMicrotask(() => {
+            if (document.activeElement !== document.body || frontWindow(useWindowStore.getState().windows)) return;
+            (opener?.isConnected && opener !== document.body ? opener : dockTarget(id))?.focus?.({ preventScroll: true });
+        });
+    }, [id, opener]);
 
     const minimize = async () => { await fly(true); minimizeWindow(id); };
 
@@ -123,12 +132,12 @@ const Window = ({ app, onSnapPreview }) => {
             onPointerDownCapture={() => focusWindow(id)}
         >
             <header className="titlebar" {...handlers(null)} onDoubleClick={(e) => { if (!e.target.closest('button')) toggleMaximize(id); }}>
-                <div className="lights">
-                    <button type="button" className="light-close" onClick={() => closeWindow(id)} aria-label={`Close ${title}`}><X /></button>
-                    <button type="button" className="light-min" onClick={minimize} aria-label={`Minimise ${title}`}><Minus /></button>
-                    <button type="button" className="light-max" onClick={() => toggleMaximize(id)} aria-label={win.maximized ? `Restore ${title}` : `Maximise ${title}`}><Maximize2 /></button>
-                </div>
                 <h2>{title}</h2>
+                <div className="controls">
+                    <button type="button" onClick={minimize} aria-label={`Minimise ${title}`}><Minus /></button>
+                    <button type="button" onClick={() => toggleMaximize(id)} aria-label={win.maximized ? `Restore ${title}` : `Maximise ${title}`}>{win.maximized ? <Minimize2 /> : <Maximize2 />}</button>
+                    <button type="button" className="control-close" onClick={() => closeWindow(id)} aria-label={`Close ${title}`}><X /></button>
+                </div>
             </header>
             <div className="window-body">
                 <Suspense fallback={null}><View /></Suspense>

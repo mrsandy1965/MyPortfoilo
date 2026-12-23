@@ -1,9 +1,11 @@
 import usePrefs from '#store/prefs';
+import useWindowStore from '#store/window';
 import { MATS } from '#constants';
 import { useReducedMotion } from '#lib/useMedia';
 
 const SettingsPanel = () => {
-    const { theme, setTheme, mat, setMat, running, setRunning, speed, setSpeed, customTrack, resetTrack } = usePrefs();
+    const { theme, setTheme, mat, setMat, running, motionAllowed, setRunning } = usePrefs();
+    const openWindow = useWindowStore((s) => s.openWindow);
     const still = useReducedMotion();
 
     return (
@@ -35,14 +37,10 @@ const SettingsPanel = () => {
                 <legend>Robot</legend>
                 <label className="switch">
                     <span>Follow the line</span>
-                    <input type="checkbox" role="switch" checked={running && !still} disabled={still} onChange={(e) => setRunning(e.target.checked)} />
+                    <input type="checkbox" role="switch" checked={running && (!still || motionAllowed)} onChange={(e) => setRunning(e.target.checked)} />
                 </label>
-                {still && <p className="hint">Off because your device asks for reduced motion.</p>}
-                <label className="range">
-                    <span>Speed</span>
-                    <input type="range" min="40" max="240" step="10" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
-                </label>
-                {customTrack && <button type="button" className="button" onClick={resetTrack}>Put the original line back</button>}
+                {still && <p className="hint">It starts off because your device asks for reduced motion.</p>}
+                <button type="button" className="button" onClick={() => openWindow('robot')}>Open the Robot lab</button>
             </fieldset>
         </div>
     );

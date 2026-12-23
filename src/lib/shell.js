@@ -1,32 +1,40 @@
+import { techOf } from './stack.js';
 import { slugify, splitProjectName } from './text.js';
 
 // The terminal's commands. `run` is pure apart from the actions passed in through `ctx`:
-// ctx = { content, profile, apps, openApp, closeApp, prefs }
-// It returns lines: strings, or { text, href } / { text, app, param } for links, or { text, tone }.
+// ctx = { content, profile, experience, education, apps, openApp, closeApp, prefs }
+// It returns lines: strings, or { text, href } / { text, app, param } for links, { text, tone },
+// or { name, text } for a two-column list.
 
 const HELP = [
     ['projects', 'list projects'],
     ['about', 'who I am'],
+    ['experience', 'where I have worked and led'],
+    ['education', 'what I study'],
     ['skills', 'what I work with'],
     ['contact', 'ways to reach me'],
     ['resume', 'open my résumé'],
     ['ls, cd, cat', 'look around the files'],
     ['open <name>', 'open an app or project'],
     ['close <app>', 'close an app'],
-    ['robot <go|stop|faster|slower|reset>', 'drive the robot on the desktop'],
+    ['robot <go|stop|faster|slower|reset>', 'drive the robot'],
+    ['robot tune <kp> <kd>', 'change its steering, e.g. robot tune 14 0'],
+    ['robot lab', 'see what it senses'],
     ['theme <light|dark|system>', 'change the appearance'],
     ['mat <green|blue|graphite|pink>', 'change the desktop mat'],
     ['history, clear', 'previous commands, empty screen'],
 ];
 
-export const buildFiles = ({ content, profile }) => {
+const entryLines = ({ title, place, dates, note }) => [{ text: title, tone: 'strong' }, `${place}, ${dates}`, ...(note ? [note] : [])];
+
+export const buildFiles = ({ content, profile, experience = [], education }) => {
     const projects = Object.fromEntries((content.projects ?? []).map((project) => {
         const { title, subtitle } = splitProjectName(project.name);
         const files = {
             'readme.md': [
                 { text: subtitle ? `${title}: ${subtitle}` : title, tone: 'strong' },
                 ...(project.description ?? []),
-                ...(project.techStack?.length ? [`Built with ${project.techStack.join(', ')}`] : []),
+                ...(techOf(project).length ? [`Built with ${techOf(project).join(', ')}`] : []),
             ],
         };
         if (project.link) files['live.url'] = [{ text: project.link, href: project.link }];
@@ -36,6 +44,8 @@ export const buildFiles = ({ content, profile }) => {
     return {
         projects,
         'about.md': [{ text: profile.name, tone: 'strong' }, ...(content.about?.bio ?? [])],
+        'experience.txt': experience.flatMap(entryLines),
+        'education.txt': education ? entryLines(education) : [],
         'skills.txt': (content.techStack ?? []).map(({ category, items }) => `${category}: ${items.join(', ')}`),
         'contact.txt': (content.socials ?? []).map(({ text, link }) => ({ text: `${text}: ${link.replace(/^mailto:|\?.*$/g, '')}`, href: link })),
         'resume.pdf': [{ text: 'Open my résumé', app: 'resume' }],
@@ -60,11 +70,13 @@ const lookup = (files, path) => path.reduce(
 const listDir = (node) => Object.keys(node).map((name) => (isDir(node[name]) ? `${name}/` : name));
 
 const COMMANDS = {
-    help: () => ({ out: HELP.map(([name, what]) => ({ text: `${name.padEnd(38)}${what}` })) }),
+    help: () => ({ out: HELP.map(([name, what]) => ({ name, text: what })) }),
     projects: ({ files }) => ({
         out: Object.keys(files.projects).map((slug) => ({ text: slug, app: 'projects', param: slug })),
     }),
     about: ({ files }) => ({ out: files['about.md'] }),
+    experience: ({ files }) => ({ out: files['experience.txt'] }),
+    education: ({ files }) => ({ out: files['education.txt'] }),
     skills: ({ files }) => ({ out: files['skills.txt'] }),
     contact: ({ files }) => ({ out: files['contact.txt'] }),
     resume: ({ ctx }) => { ctx.openApp('resume'); return { out: ['Opening résumé'] }; },
@@ -131,10 +143,17 @@ const COMMANDS = {
             stop: () => { prefs.setRunning(false); return 'Robot stopped'; },
             faster: () => { prefs.setSpeed(prefs.speed + 40); prefs.setRunning(true); return 'Speeding up'; },
             slower: () => { prefs.setSpeed(prefs.speed - 40); return 'Slowing down'; },
+            lab: () => { ctx.openApp('robot'); return 'Opening Robot lab'; },
+            tune: () => {
+                const [kp, kd] = args.slice(1).map(Number);
+                if (!Number.isFinite(kp) || !Number.isFinite(kd)) return 'Usage: robot tune <kp from 0 to 20> <kd from 0 to 1>';
+                prefs.setTuning({ kp, kd });
+                return 'New steering is on the robot';
+            },
             reset: () => { prefs.resetTrack(); return 'Original line is back'; },
         };
         const action = Object.hasOwn(actions, args[0] ?? '') && actions[args[0]];
-        return { out: [action ? action() : 'Usage: robot <go|stop|faster|slower|reset>'] };
+        return { out: [action ? action() : 'Usage: robot <go|stop|faster|slower|reset|tune|lab>'] };
     },
 };
 
