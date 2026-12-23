@@ -21,8 +21,10 @@ const loaders = {
 
 export const views = Object.fromEntries(Object.entries(loaders).map(([id, load]) => [id, lazy(load)]));
 
-// Fetches the public apps once the page is idle, so they open without a wait.
+// Fetches the public apps once the page has loaded and is idle, so they open without a wait.
 export const preloadViews = () => {
     const idle = window.requestIdleCallback ?? ((run) => setTimeout(run, 1200));
-    idle(() => Object.entries(loaders).forEach(([id, load]) => { if (id !== 'admin') load().catch(() => {}); }));
+    const fetchAll = () => idle(() => Object.entries(loaders).forEach(([id, load]) => { if (id !== 'admin') load().catch(() => {}); }));
+    if (document.readyState === 'complete') fetchAll();
+    else window.addEventListener('load', fetchAll, { once: true });
 };

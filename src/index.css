@@ -1,4 +1,4 @@
-@import "@fontsource-variable/georama/standard.css";
+@import "@fontsource-variable/georama/wght.css";
 @import "@fontsource-variable/roboto-mono/wght.css";
 @import "tailwindcss";
 
@@ -327,7 +327,6 @@
 .project h3 {
   font-size: 30px;
   font-weight: 700;
-  font-stretch: 110%;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
@@ -445,7 +444,6 @@
   color: #f3f5ef;
   font-size: clamp(26px, 5cqw, 38px);
   font-weight: 720;
-  font-stretch: 112%;
   line-height: 1;
   letter-spacing: -0.02em;
   text-align: center;

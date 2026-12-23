@@ -32,7 +32,7 @@ Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** A
 ```
 api/, server/      Express API and the Vercel Function that runs it
 prisma/            Database schema
-scripts/           Seed, build-time content snapshot, sharing tags and the no-JavaScript page
+scripts/           Seed, small copies of the pictures, build-time content snapshot, sharing tags and the no-JavaScript page
 src/components/    Desktop, phone home screen, windows, dock, menus, widgets, search
 src/windows/       One file per app
 src/lib/           Visitor's system, workflow engine, game and regression rules, menus, search, routing and text helpers

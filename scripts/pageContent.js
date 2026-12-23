@@ -2,7 +2,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { education, history, moreLinks, profile, socials as saved, starter } from '../src/owner/index.js';
 import { allProjects } from '../src/lib/projects.js';
+import { describeProject } from '../src/lib/sites.js';
+import { SLIDE, sized } from '../src/lib/image.js';
 import { safeHref, splitProjectName } from '../src/lib/text.js';
+import { listPictures } from './pictures.js';
 
 export const SITE_URL = (process.env.SITE_URL || profile.siteUrl).replace(/\/$/, '');
 const TITLE = `${profile.name}, ${profile.role}`;
@@ -50,14 +53,25 @@ export const buildPlainContent = ({ projects = [], techStack = [], socials = [] 
       </main>
     </noscript>`;
 
+// What the first screen waits for: its typeface, the project in front, and the host of the portrait.
+export const buildHints = ({ projects = [], about } = {}, files = [], pictures = {}) => {
+    const font = files.find((file) => /georama-latin-wght-normal.*\.woff2$/.test(file));
+    const front = allProjects(projects).map(describeProject).find(({ image, down }) => image && !down);
+    const image = front && sized(front.image, SLIDE, pictures);
+    return [
+        font && `<link rel="preload" as="font" type="font/woff2" href="/${font}" crossorigin />`,
+        image && `<link rel="preload" as="image" href="${escape(image)}" />`,
+        /^https:\/\/res\.cloudinary\.com\//.test(about?.photos?.[0]) && '<link rel="preconnect" href="https://res.cloudinary.com" />',
+    ].filter(Boolean).join('\n    ');
+};
+
 export const pageContent = () => ({
     name: 'page-content',
-    transformIndexHtml: (html) => {
+    transformIndexHtml: (html, { bundle }) => {
         const content = profile.admin && existsSync(CONTENT) ? JSON.parse(readFileSync(CONTENT, 'utf8')) : { ...starter, socials: saved };
         return html
-            
             .replace(/<title>.*?<\/title>/, () => `<title>${escape(TITLE)}</title>`)
-            .replace(/<!-- seo:.*?-->/s, () => buildTags())
+            .replace(/<!-- seo:.*?-->/s, () => [buildTags(), bundle && buildHints(content, Object.keys(bundle), listPictures())].filter(Boolean).join('\n    '))
             .replace('<!-- plain-content -->', () => buildPlainContent(content));
     },
 });

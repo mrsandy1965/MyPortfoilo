@@ -8,7 +8,7 @@ const Folder = ({ image }) => {
         <span className="folder" aria-hidden="true">
             <span className="folder-back" />
             {image && failed !== image && (
-                <img src={sized(image, 'c_fill,g_north,w_240,h_150')} alt="" draggable="false" onError={() => setFailed(image)} />
+                <img src={sized(image, 'c_fill,g_north,w_240,h_150')} alt="" fetchPriority="low" draggable="false" onError={() => setFailed(image)} />
             )}
             <span className="folder-front" />
         </span>

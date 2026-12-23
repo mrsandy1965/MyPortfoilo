@@ -115,7 +115,6 @@
   font-family: "Georama Variable", sans-serif;
   font-size: clamp(42px, min(5.1vw, 10.5vh), 88px);
   font-weight: 600;
-  font-stretch: 103%;
   line-height: 0.98;
   letter-spacing: -0.032em;
 }
@@ -402,12 +401,11 @@ button.fact:hover {
 .intro p,
 .intro-actions,
 .portrait {
-  animation: arrive 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: arrive 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-.intro h1 { animation-delay: 0.15s; }
-.intro p { animation-delay: 0.27s; }
-.intro-actions { animation-delay: 0.39s; }
+.intro p { animation-delay: 0.08s; }
+.intro-actions { animation-delay: 0.16s; }
 
 @keyframes arrive {
   from { transform: translateY(22px); opacity: 0; }
@@ -415,7 +413,7 @@ button.fact:hover {
 
 /* The projects are dealt out from one pile. */
 .stage {
-  animation: appear 0.45s 0.35s backwards;
+  animation: appear 0.35s 0.1s backwards;
 }
 
 @keyframes appear {
@@ -423,7 +421,7 @@ button.fact:hover {
 }
 
 .slide {
-  animation: deal 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.35s backwards;
+  animation: deal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
 }
 
 @keyframes deal {
@@ -432,7 +430,7 @@ button.fact:hover {
 
 .home .facts,
 .home .caption {
-  animation: arrive 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.75s backwards;
+  animation: arrive 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s backwards;
 }
 
 /* ---- Icons ---- */
