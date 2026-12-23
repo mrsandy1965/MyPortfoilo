@@ -1,93 +1,62 @@
-import { Tooltip } from "react-tooltip"
-import { dockApps } from "#constants"
-import { useRef } from "react"
-import { useGSAP } from "@gsap/react"
-import gsap from "gsap"
-import useWindowStore from "#store/window"
+import { Fragment, useRef } from 'react';
+import AppIcon from './AppIcon';
+import useDock from '#lib/useDock';
+import { useReducedMotion } from '#lib/useMedia';
+import useSystem from '#lib/useSystem';
+import useUi from '#store/ui';
+
+const REACH = 120;
+const HOP = [0, -16, 0, -6, 0].map((y) => ({ transform: `translateY(${y}px)`, easing: y ? 'ease-in' : 'ease-out' }));
+
+// Along the bottom on macOS, where icons near the pointer grow. Down the left side on Linux.
 const Dock = () => {
-    const {openWindow, closeWindow, minimizeWindow, windows} = useWindowStore()
-    const dockRef = useRef(null)
-    useGSAP(()=>{
-        const dock = dockRef.current
-        if(!dock) return ;
-        const icons = dock.querySelectorAll(".dock-icon")
-        const animateIcons = (mouseX)=>{
-            const {left} = dock.getBoundingClientRect()
-            icons.forEach((icon)=>{
-                const {left: iconLeft , width } = icon.getBoundingClientRect()
-                const center = iconLeft -left + width /2
-                const distance = Math.abs(mouseX - center)
-                const intensity = Math.exp(-(distance ** 2.5) / 20000)
-                gsap.to(icon,{scale:1.25 + intensity * 0.25, y: -intensity * 15, duration:0.3 , ease:"power1.out"})
-            })
-        }
-        const handleMouseMove = (e)=>{
-            const {left} = dock.getBoundingClientRect()
-            const mouseX = e.clientX - left
-            animateIcons(mouseX)
-        }
-        const handleMouseLeave = ()=>{
-            gsap.to(icons,{scale:1,y:0,duration:0.3,ease:"power1.out"})
-        }
-        dock.addEventListener("mousemove",handleMouseMove)
-        dock.addEventListener("mouseleave",handleMouseLeave)
-        return () => {
-            dock.removeEventListener("mousemove",handleMouseMove)
-            dock.removeEventListener("mouseleave",handleMouseLeave)
-        }
-    })
-    const toggleApp = ({id,canOpen}) => {
-        if(!canOpen) return;
-        const appWindow = windows[id]
-        if(!appWindow){ 
-            console.log("Window not found for app",id)
-            return;
-        }
-        // If minimized, restore it
-        if(appWindow.isMinimized){
-            // Restore by re-opening
-            openWindow(id)
-        } else if(appWindow.isOpen){
-            minimizeWindow(id)
-        }else{
-            openWindow(id)
-        }
-    }
-    
+    const ref = useRef(null);
+    const toggle = useUi((s) => s.toggle);
+    const system = useSystem();
+    const { items, press, anyOpen } = useDock();
+    const mac = system.id === 'macos';
+    const still = useReducedMotion();
+    const launch = (e, { id, open }) => {
+        if (mac && !open && !still) e.currentTarget.querySelector('svg').animate(HOP, { duration: 620 });
+        press(id);
+    };
+
+    const grow = (e) => {
+        if (!mac || e.pointerType !== 'mouse') return;
+        ref.current.querySelectorAll('.dock-item').forEach((item) => {
+            const { left, width } = item.getBoundingClientRect();
+            const near = Math.max(0, 1 - Math.abs(e.clientX - (left + width / 2)) / REACH);
+            item.style.setProperty('--grow', (Math.sin((near * Math.PI) / 2) ** 2).toFixed(3));
+        });
+    };
+    const settle = () => ref.current.querySelectorAll('.dock-item').forEach((item) => item.style.setProperty('--grow', 0));
+
+    const all = (
+        <button type="button" className="dock-item" onClick={() => toggle('launchpad')}>
+            <AppIcon id="launchpad" /><span className="dock-label">All apps</span>
+        </button>
+    );
     return (
-    <section id="dock"> 
-        <div className="dock-container" ref={dockRef}>
-            {dockApps.map(({id,name,icon,canOpen})=>{
-                const appWindow = windows[id]
-                const isMinimized = appWindow?.isMinimized || false
-                
-                return <div key={id} className="relative flex justify-center mx-1" >
-                    <button 
-                    type="button" 
-                    className="dock-icon" 
-                    aria-label={name} 
-                    data-tooltip-id="dock-tooltip" 
-                    data-tooltip-content={name}
-                    data-tooltip-delay-show={150}
-                    disabled={!canOpen}
-                    onClick={()=>toggleApp({id,canOpen})}
-                    >
-
-                         <img src={`/images/${icon}`} alt={name} loading="lazy" 
-                         className={canOpen ? "" : "opacity-90"}
-                         />
+        <nav className="dock" aria-label="Apps" ref={ref} onPointerMove={grow} onPointerLeave={settle}>
+            {mac && all}
+            {items.map(({ id, title, open, front, last }) => (
+                <Fragment key={id}>
+                    <button type="button" className="dock-item" data-dock={id} data-open={open} data-front={front} onClick={(e) => launch(e, { id, open })}>
+                        <AppIcon id={id} />
+                        <span className="dock-label">{title}</span>
                     </button>
-                    
-                    {/* Indicator for minimized windows */}
-                    {isMinimized && (
-                        <div className="absolute -bottom-1 w-1 h-1 bg-gray-400 mt-1 rounded-full"></div>
-                    )}
-                </div>
-            })}
-            <Tooltip id="dock-tooltip" className="tooltip" place="top"/>
-        </div>
-    </section>
-  )
-}
+                    {last && <hr />}
+                </Fragment>
+            ))}
+            <hr />
+            {mac && (
+                <button type="button" className="dock-item" disabled={!anyOpen} onClick={() => toggle('mission')}>
+                    <AppIcon id="mission" /><span className="dock-label">{system.overview}</span>
+                </button>
+            )}
+            {!mac && all}
+        </nav>
+    );
+};
 
-export default Dock
+export default Dock;

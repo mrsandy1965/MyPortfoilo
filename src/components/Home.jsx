@@ -1,37 +1,38 @@
-import useContentStore from "#store/content";
-import useLocationStore from "#store/location";
-import useWindowStore from "#store/window";
-import { useGSAP } from "@gsap/react";
-import clsx from "clsx";
-import { Draggable } from "gsap/Draggable";
+import { FileText } from 'lucide-react';
+import Facts from './Facts';
+import Folder from './Folder';
+import Intro from './Intro';
+import Showcase from './Showcase';
+import useProjects from '#lib/useProjects';
+import usePrefs from '#store/prefs';
+import useWindowStore, { frontWindow } from '#store/window';
 
+// What stands on the desktop itself: who, the work, and the facts.
 const Home = () => {
-    const locations = useContentStore(state => state.locations);
-    const projects = locations.work?.children ?? [];
-    const {setActiveLocation} = useLocationStore()
-    const {openWindow } = useWindowStore();
-    const handleOpenProject = (project) => {
-        setActiveLocation(project)
-        openWindow("finder");
-    }
-    useGSAP(() => {
-        const instances = Draggable.create(".folder");
-return () => instances.forEach(i => { i.kill(); });
-    }, { dependencies: [projects], revertOnUpdate: true });
-  return (
-    <section id="home">
-        <ul>
-            {projects.map((project)=>(
-                <li key={project.id} className={clsx("group folder",project.windowPosition)}
-                style={project.style}
-                onClick={()=> handleOpenProject(project)}>
-                    <img src="/images/folder.png" alt={project.name} />
-                    <p>{project.name}</p>
-                </li>
-            ))}
-        </ul>
-    </section>
-  )
-}
+    const projects = useProjects();
+    const widgets = usePrefs((s) => s.widgets);
+    const behind = useWindowStore((s) => frontWindow(s.windows) !== null);
+    const openWindow = useWindowStore((s) => s.openWindow);
 
-export default Home
+    return (
+        <div className="home" data-behind={behind || undefined}>
+            <Intro />
+            <Showcase projects={projects} />
+            {widgets && <Facts />}
+            <ul className="desk-icons" aria-label="On the desktop">
+                <li>
+                    <button type="button" onClick={() => openWindow('projects', null)}>
+                        <Folder image={projects[0]?.image} /><span>Projects</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" onClick={() => openWindow('resume', null)}>
+                        <span className="desk-file" aria-hidden="true"><FileText /></span><span>Résumé.pdf</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    );
+};
+
+export default Home;

@@ -1,0 +1,594 @@
+:root {
+  --blur: blur(28px) saturate(1.7);
+  --edge: inset 0 0 0 0.5px rgb(255 255 255 / 0.4);
+}
+
+[data-theme="dark"] {
+  --edge: inset 0 0 0 0.5px rgb(255 255 255 / 0.16);
+}
+
+/* ---- Menus ---- */
+
+.menu {
+  outline: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 5;
+  min-width: 232px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--edge), var(--shadow);
+  font-size: 14px;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 10px 2px 4px;
+  border-radius: 6px;
+  text-align: left;
+  white-space: nowrap;
+  outline: none;
+}
+
+.menu button:focus {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.menu button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.menu-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+}
+
+.menu-check svg {
+  width: 14px;
+  stroke-width: 3;
+}
+
+.menu kbd {
+  margin-left: auto;
+  padding-left: 26px;
+  font: inherit;
+  opacity: 0.65;
+}
+
+.menu hr {
+  margin: 5px 10px;
+  border-color: rgb(var(--shade) / 0.4);
+}
+
+.context {
+  position: fixed;
+  z-index: 100001;
+}
+
+.context .menu {
+  top: 0;
+}
+
+/* ---- Control Centre and notifications ---- */
+
+.control,
+.notice-list {
+  position: absolute;
+  top: calc(var(--top, 0px) + 8px);
+  right: 10px;
+  width: 328px;
+}
+
+.control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--edge), var(--shadow);
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  text-align: left;
+  line-height: 1.25;
+}
+
+.tile strong,
+.tile small,
+.tile legend {
+  display: block;
+  font-size: 14px;
+  font-weight: 640;
+}
+
+.tile small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.tile-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(var(--shade) / 0.35);
+}
+
+.tile-icon svg {
+  width: 17px;
+}
+
+.tile[aria-pressed="true"] .tile-icon {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.tile .systems {
+  margin-top: 8px;
+}
+
+.tile:nth-child(3) {
+  grid-column: 1 / 3;
+}
+
+.tile-wide {
+  grid-column: 1 / 3;
+  display: block;
+}
+
+.tile-wide legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.notices {
+  position: fixed;
+  top: calc(var(--top, 0px) + 12px);
+  right: 12px;
+  z-index: 99998;
+  width: 350px;
+}
+
+.notice {
+  position: relative;
+  border-radius: 18px;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--edge), var(--shadow);
+}
+
+.notices .notice {
+  animation: notice-in 0.45s var(--ease);
+}
+
+@keyframes notice-in {
+  from { transform: translateX(110%); }
+}
+
+.notice-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 34px 12px 12px;
+  border-radius: 18px;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.notice-main > svg {
+  flex: none;
+  width: 42px;
+}
+
+.notice-main strong,
+.notice-main span span {
+  display: block;
+  font-size: 14px;
+}
+
+.notice-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.notice-close:hover {
+  background: rgb(var(--shade) / 0.35);
+}
+
+.notice-close svg {
+  width: 14px;
+}
+
+.notice-next {
+  display: block;
+  margin: -4px 12px 12px auto;
+  padding: 4px 16px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.notice-list {
+  display: grid;
+  gap: 8px;
+}
+
+.notice-tour {
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---- Files and folders ---- */
+
+.desk-file {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 54px;
+  border-radius: 5px 14px 5px 5px;
+  background: #fff;
+  color: #1f4fd8;
+  box-shadow: 0 1px 3px rgb(8 10 24 / 0.4);
+}
+
+.desk-file svg {
+  width: 24px;
+}
+
+.folder {
+  --w: 76px;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--w);
+  aspect-ratio: 76 / 60;
+  filter: drop-shadow(0 1px 2px rgb(8 10 24 / 0.35));
+}
+
+.folder-back,
+.folder-front,
+.folder img {
+  position: absolute;
+  border-radius: calc(var(--w) * 0.07);
+}
+
+.folder-back {
+  inset: 8% 0 0;
+  background: var(--folder, #2f86e8);
+}
+
+.folder-back::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - var(--w) * 0.09);
+  width: 42%;
+  height: calc(var(--w) * 0.18);
+  border-radius: calc(var(--w) * 0.08) calc(var(--w) * 0.08) 0 0;
+  background: inherit;
+}
+
+.folder img {
+  left: 8%;
+  top: 14%;
+  width: 84%;
+  height: 70%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: calc(var(--w) * 0.03);
+  transition: transform 0.25s var(--ease);
+}
+
+.folder-front {
+  inset: 58% 0 0;
+  background: linear-gradient(var(--folder-top, #8fd0ff), var(--folder-low, #58aef8));
+}
+
+button:hover > .folder img,
+button:focus-visible > .folder img {
+  transform: translateY(-16%);
+}
+
+/* ---- Windows ---- */
+
+.window {
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--edge), 0 1px 2px rgb(10 12 30 / 0.2), 0 10px 24px -10px rgb(10 12 30 / 0.45);
+  transition: transform 0.34s var(--ease);
+}
+
+.window[data-active="true"] {
+  box-shadow: var(--edge), var(--shadow);
+}
+
+.titlebar {
+  justify-content: flex-start;
+  height: 38px;
+  padding: 0 14px;
+  border-bottom-color: rgb(var(--shade) / 0.28);
+}
+
+.titlebar h2 {
+  position: absolute;
+  inset: 0 90px;
+  line-height: 38px;
+  text-align: center;
+  font-weight: 640;
+}
+
+.lights {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  margin-left: -5px;
+}
+
+/* The dot is small, the button around it is 24px so it is easy to hit. */
+.lights button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.lights svg {
+  width: 14px;
+  height: 14px;
+  padding: 2.5px;
+  border-radius: 50%;
+  stroke-width: 4;
+  color: transparent;
+  background: rgb(var(--shade) / 0.5);
+}
+
+[data-system="macos"] .window[data-active="true"] .light-close svg,
+[data-system="macos"] .lights:hover .light-close svg { background: #ff6157; }
+[data-system="macos"] .window[data-active="true"] .light-min svg,
+[data-system="macos"] .lights:hover .light-min svg { background: #ffbd2e; }
+[data-system="macos"] .window[data-active="true"] .light-max svg,
+[data-system="macos"] .lights:hover .light-max svg { background: #2aca44; }
+
+[data-system="macos"] .lights:hover svg,
+[data-system="macos"] .lights button:focus-visible svg {
+  color: rgb(0 0 0 / 0.65);
+}
+
+.window-body {
+  background: var(--surface);
+}
+
+/* Apps with a sidebar let the desktop shine through it. */
+.window-body:has(> .split) {
+  background: none;
+}
+
+.window[data-maximized="true"] .window-body {
+  border-radius: 0;
+}
+
+/* ---- Mission Control and all apps ---- */
+
+.mission-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(8 10 24 / 0.45);
+  backdrop-filter: blur(6px);
+  cursor: default;
+  animation: fade 0.25s;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+.mission-pick {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.mission-pick:hover,
+.mission-pick:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 5px var(--accent);
+}
+
+.mission-pick span {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform-origin: top;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 620;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.launchpad {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: calc(env(safe-area-inset-top) + 7vh) 24px 40px;
+  background: rgb(18 20 40 / 0.5);
+  backdrop-filter: blur(34px) saturate(1.4);
+  color: #fff;
+  overflow-y: auto;
+  animation: fade 0.2s;
+}
+
+.launchpad input {
+  display: block;
+  width: min(280px, 100%);
+  height: 36px;
+  margin: 0 auto 6vh;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+  font-size: 16px;
+  text-align: center;
+}
+
+.launchpad input::placeholder {
+  color: rgb(255 255 255 / 0.75);
+}
+
+.launchpad ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 30px 12px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.launchpad li button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  font-weight: 540;
+  line-height: 1.2;
+}
+
+.launchpad li svg {
+  width: 78px;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.3));
+  transition: transform 0.18s var(--ease);
+}
+
+.launchpad li button:hover svg {
+  transform: scale(1.07);
+}
+
+.launchpad p {
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .launchpad ul { grid-template-columns: repeat(4, 1fr); gap: 20px 4px; }
+  .launchpad li svg { width: 58px; }
+  .launchpad li button { font-size: 13px; }
+}
+
+/* ---- Quick Look ---- */
+
+.look {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 4vh 16px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.look::backdrop {
+  background: rgb(8 10 24 / 0.35);
+}
+
+.look-box {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  max-height: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: look-in 0.24s var(--ease);
+}
+
+@keyframes look-in {
+  from { transform: scale(0.86); opacity: 0; }
+}
+
+.look header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 46px;
+  padding: 0 8px;
+}
+
+.look header h2 {
+  flex: 1;
+  font-weight: 660;
+}
+
+.look header button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.look header button:hover {
+  background: var(--surface-2);
+}
+
+.look header svg {
+  width: 19px;
+}
+
+.look .shot {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+.look-text {
+  flex: none;
+  padding: 14px 20px 20px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: var(--surface); }
+}
+

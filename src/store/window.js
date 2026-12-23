@@ -1,61 +1,92 @@
-import { INITIAL_Z_INDEX, WINDOW_CONFIG } from "#constants"
-import { create } from "zustand"
-import { immer } from "zustand/middleware/immer"
+import { create } from 'zustand';
+import { immer } from 'zustand/middleware/immer';
+import { apps } from '#constants';
+import { systemNow } from '#lib/useSystem';
+
+const EDGE = 12;
+
+// The part of the screen the system's bars leave free.
+export const workArea = () => {
+    const { top = 0, right = 0, bottom = 0, left = 0 } = systemNow().inset ?? {};
+    return { x: left, y: top, w: window.innerWidth - left - right, h: Math.max(280, window.innerHeight - top - bottom) };
+};
+
+// Opens each window to the right of the introduction, cascading so none hides another completely.
+export const placeWindow = ({ width, height }, openCount, view) => {
+    const w = Math.min(width, view.w - EDGE * 2);
+    const h = Math.min(height, view.h - EDGE * 2);
+    const shift = (openCount % 5) * 28;
+    const x = view.x + Math.min(view.w - w - EDGE, Math.max(EDGE, (view.w - w) * 0.72 + shift));
+    const y = Math.min(view.y + view.h - EDGE - h, view.y + EDGE + shift);
+    return { x: Math.round(x), y: Math.round(Math.max(view.y, y)), w, h };
+};
+
+// Brings a window back inside the free part of the screen, for instance after a change of system.
+export const fit = (rect, view) => {
+    const w = Math.min(rect.w, view.w);
+    const h = Math.min(rect.h, view.h);
+    return {
+        x: Math.max(view.x, Math.min(rect.x, view.x + view.w - w)), y: Math.max(view.y, Math.min(rect.y, view.y + view.h - h)), w, h,
+    };
+};
 
 const useWindowStore = create(immer((set) => ({
-    // Merge default config with admin since we can't easily modify the constant import directly without a refactor
-    // Ideally WINDOW_CONFIG should have included it, but we can patch it here or assume we updated the constant.
-    // Let's modify the store initialization to include admin if it's missing in constants, 
-    // BUT actually, I should just modify the constant file or the store initialization.
-    // The previous file view showed WINDOW_CONFIG is imported. I should probably add it there.
-    // Wait, I can't modify #constants/index.js easily if it's a huge list. 
-    // I already have the WINDOW_CONFIG in the previous file.
-    // Let's check where WINDOW_CONFIG is defined. It is in constants/index.js
+    windows: {}, // id -> { open, minimized, maximized, z, rect, param }
+    top: 2, // 1 is the shade behind the windows in Mission Control
 
-    // I will use replace_file_content on constants/index.js instead to add the admin window config.
-    // That is cleaner.
+    openWindow: (id, param) => set((state) => {
+        const app = apps.find((a) => a.id === id);
+        if (!app) return;
+        const win = state.windows[id];
+        state.top += 1;
+        if (win?.open) {
+            win.minimized = false;
+            win.z = state.top;
+            if (param !== undefined) win.param = param;
+            return;
+        }
+        const count = Object.values(state.windows).filter((w) => w.open).length;
+        state.windows[id] = {
+            open: true, minimized: false, maximized: false, z: state.top, param: param ?? null,
+            rect: win?.rect ?? placeWindow(app, count, workArea()),
+        };
+    }),
+    closeWindow: (id) => set((state) => {
+        const win = state.windows[id];
+        if (win) Object.assign(win, { open: false, minimized: false, maximized: false, param: null });
+    }),
+    closeAll: () => set((state) => {
+        Object.values(state.windows).forEach((win) => { win.open = false; win.param = null; });
+    }),
+    minimizeWindow: (id) => set((state) => {
+        if (state.windows[id]) state.windows[id].minimized = true;
+    }),
+    toggleMaximize: (id) => set((state) => {
+        const win = state.windows[id];
+        if (win) win.maximized = !win.maximized;
+    }),
+    focusWindow: (id) => set((state) => {
+        const win = state.windows[id];
+        if (!win || win.z === state.top) return;
+        state.top += 1;
+        win.z = state.top;
+    }),
+    setRect: (id, rect) => set((state) => {
+        const win = state.windows[id];
+        if (win) { win.rect = rect; win.maximized = false; }
+    }),
+    refit: () => set((state) => {
+        const view = workArea();
+        Object.values(state.windows).forEach((win) => { win.rect = fit(win.rect, view); });
+    }),
+    setParam: (id, param) => set((state) => {
+        if (state.windows[id]) state.windows[id].param = param;
+    }),
+})));
 
-    windows: WINDOW_CONFIG,
-    nextZIndex: INITIAL_Z_INDEX + 1,
-    openWindow: (windowKey, data = null) => set((state) => {
-        const win = state.windows[windowKey]
-        if (!win) return;
-        win.isOpen = true
-        win.isMinimized = false
-        win.zIndex = state.nextZIndex
-        win.data = data ?? win.data
-        state.nextZIndex++
-    }),
-    closeWindow: (windowKey, data = null) => set((state) => {
-        const win = state.windows[windowKey]
-        if (!win) return;
-        win.isOpen = false
-        win.isMinimized = false
-        win.isMaximized = false
-        win.zIndex = INITIAL_Z_INDEX
-        win.data = null
-    }),
-    minimizeWindow: (windowKey) => set((state) => {
-        const win = state.windows[windowKey]
-        if (!win) return;
-        win.isMinimized = true
-    }),
-    toggleMaximize: (windowKey) => set((state) => {
-        const win = state.windows[windowKey]
-        if (!win) return;
-        win.isMaximized = !win.isMaximized
-    }),
-    setWindowSize: (windowKey, width, height) => set((state) => {
-        const win = state.windows[windowKey]
-        if (!win) return;
-        if (width !== undefined) win.width = width
-        if (height !== undefined) win.height = height
-    }),
-    focusWindow: (windowKey, data = null) => set((state) => {
-        const win = state.windows[windowKey]
-        if (!win) return;
-        win.zIndex = state.nextZIndex++;
-    }),
+export const frontWindow = (windows) =>
+    Object.entries(windows)
+        .filter(([, win]) => win.open && !win.minimized)
+        .sort((a, b) => b[1].z - a[1].z)[0]?.[0] ?? null;
 
-})))
-export default useWindowStore
+export default useWindowStore;
