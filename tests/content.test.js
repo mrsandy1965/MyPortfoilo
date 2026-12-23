@@ -143,6 +143,11 @@ describe('the résumé’s projects', () => {
         const own = { id: 9, name: 'My words', link: 'https://zine.example/' };
         expect(allProjects([own], owned)).toMatchObject([{ id: 9, name: 'My words' }]);
     });
+    it('tells projects without a host, or on one host, apart', () => {
+        const pages = [{ id: 'a', name: 'A', link: '/demo/a.html' }, { id: 'b', name: 'B', link: 'https://me.example/b' }];
+        const saved = [{ id: 1, name: 'No link', link: null }, { id: 2, name: 'C', link: 'https://me.example/c' }];
+        expect(allProjects(saved, pages).map(({ name }) => name)).toEqual(['A', 'B', 'No link', 'C']);
+    });
 });
 
 describe('the visitor’s system', () => {
