@@ -7,6 +7,7 @@ import { buildMenus } from '../src/lib/menus.js';
 import { buildNotices } from '../src/lib/notices.js';
 import { describeProject, featuredOf } from '../src/lib/sites.js';
 import { layerOf, techIn } from '../src/lib/stack.js';
+import { fit } from '../src/store/window.js';
 import { ago } from '../src/lib/github.js';
 import { contributions, linkOf } from '../src/data/contributions.js';
 import { apps } from '../src/constants/index.js';
@@ -16,7 +17,7 @@ const project = (values) => ({ id: 1, name: 'Shop', link: 'https://shop.example/
 describe('NextFlow mini', () => {
     it('gives the starter flow its answer', async () => {
         const results = await runFlow(starterFlow());
-        expect(results.n5.output).toBe('ROBOTS FOLLOW LINES.\nI FOLLOW CURIOSITY.\n6 words\ncuriosity');
+        expect(results.n5.output).toBe('IDEAS START SMALL.\nCONNECTED STEPS MAKE THEM WORK.\n8 words\nConnected');
     });
 
     it('runs branches together and waits for all of them', async () => {
@@ -125,10 +126,18 @@ describe('Mission Control', () => {
     });
 });
 
+describe('windows', () => {
+    it('stay on the screen when the system changes', () => {
+        const view = { x: 72, y: 32, w: 900, h: 600 };
+        expect(fit({ x: 0, y: 0, w: 1000, h: 300 }, view)).toEqual({ x: 72, y: 32, w: 900, h: 300 });
+        expect(fit({ x: 800, y: 500, w: 400, h: 400 }, view)).toEqual({ x: 572, y: 232, w: 400, h: 400 });
+    });
+});
+
 describe('menus', () => {
     const ctx = (front, more) => ({
-        front, apps, windows: front ? { [front]: { open: true } } : {}, name: 'Sandesh Lendve', tunings: [], tour: () => {},
-        prefs: { finderView: 'icons', tuning: {}, track: { id: 'original' } }, send: vi.fn(), openWindow: vi.fn(), ...more,
+        front, apps, windows: front ? { [front]: { open: true } } : {}, name: 'Sandesh Lendve', tour: () => {}, system: { id: 'macos', overview: 'Mission Control' },
+        prefs: { finderView: 'icons' }, send: vi.fn(), openWindow: vi.fn(), ...more,
     });
     const titles = (front) => buildMenus(ctx(front)).map(({ title }) => title);
 
@@ -154,6 +163,7 @@ describe('sites, notices and tags', () => {
         expect(featuredOf([])).toBeNull();
         expect(buildNotices(items).find(({ id }) => id === 'browser').open).toEqual(['browser', 'works']);
         expect(buildNotices([]).some(({ id }) => id === 'browser')).toBe(false);
+        expect(describeProject(project({ link: 'https://webs-jyoti-corporate-training.vercel.app/' })).framed).toBe(false);
     });
 
     it('opens only apps that exist', () => {

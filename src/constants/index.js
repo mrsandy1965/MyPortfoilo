@@ -18,7 +18,6 @@ export const apps = [
   { id: "projects", title: "Projects", width: 1000, height: 640 },
   { id: "about", title: "About", width: 760, height: 660 },
   { id: "resume", title: "Résumé", width: 820, height: 700 },
-  { id: "robot", title: "Robot lab", width: 400, height: 700, side: "right" },
   { id: "browser", title: "Browser", width: 1060, height: 700 },
   { id: "flow", title: "NextFlow mini", width: 1040, height: 640 },
   { id: "racer", title: "Car Racer", width: 400, height: 700 },
@@ -31,13 +30,4 @@ export const apps = [
   { id: "reading", title: "Reading list", width: 720, height: 560, dock: false },
   { id: "settings", title: "Settings", width: 420, height: 560, dock: false },
   { id: "admin", title: "Admin", width: 900, height: 660, dock: false, hidden: true },
-];
-
-// The desktop pictures. `light` and `dark` are the flat colour, or the main colour of a scene.
-export const MATS = [
-  { id: "hills", title: "Hills", light: "#1d6251", dark: "#0c2a26", scene: true },
-  { id: "green", title: "Green mat", light: "#1e6f5c", dark: "#0e382e" },
-  { id: "blue", title: "Blue mat", light: "#24509c", dark: "#13294f" },
-  { id: "graphite", title: "Graphite mat", light: "#454c50", dark: "#1d2123" },
-  { id: "pink", title: "Pink mat", light: "#a83f64", dark: "#4d1c30" },
 ];

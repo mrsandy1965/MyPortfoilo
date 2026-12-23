@@ -22,7 +22,7 @@ const Browser = () => {
     const param = useWindowStore((s) => s.windows.browser?.param);
     const setParam = useWindowStore((s) => s.setParam);
     const [round, setRound] = useState(0);
-    const item = sites.find(({ slug }) => slug === param);
+    const item = sites.find(({ slug, framed }) => framed && slug === param);
     const home = () => setParam('browser', null);
     const reload = () => setRound(round + 1);
     useCommand('browser', { home, reload });
@@ -45,12 +45,12 @@ const Browser = () => {
                     <h3>Live projects</h3>
                     <p className="lede">These are the real sites. Click around in them.</p>
                     <ul className="cards">
-                        {sites.map(({ slug, title, host, image }) => (
+                        {sites.map(({ slug, title, host, image, framed, live }) => (
                             <li key={slug}>
-                                <button type="button" onClick={() => setParam('browser', slug)}>
+                                <button type="button" onClick={() => (framed ? setParam('browser', slug) : window.open(live, '_blank', 'noopener,noreferrer'))}>
                                     <Picture key={image} src={image} title={title} />
                                     <strong>{title}</strong>
-                                    <span className="card-tech">{host}</span>
+                                    <span className="card-tech">{framed ? host : `${host}, in a new tab`}</span>
                                 </button>
                             </li>
                         ))}

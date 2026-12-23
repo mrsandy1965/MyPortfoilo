@@ -1,22 +1,33 @@
 import { FileText } from 'lucide-react';
 import Folder from './Folder';
+import Intro from './Intro';
 import FeaturedWidget from './widgets/FeaturedWidget';
 import GithubWidget from './widgets/GithubWidget';
-import RobotWidget from './widgets/RobotWidget';
+import NowWidget from './widgets/NowWidget';
+import SystemWidget from './widgets/SystemWidget';
 import useProjects from '#lib/useProjects';
 import usePrefs from '#store/prefs';
 import useUi from '#store/ui';
 import useWindowStore from '#store/window';
 
-// The right of the desktop: folders at the edge, widgets beside them.
-const DeskSide = ({ innerRef }) => {
+// What stands on the desktop itself. Each system puts the three parts in its own place.
+const Home = () => {
     const projects = useProjects();
     const widgets = usePrefs((s) => s.widgets);
     const setLook = useUi((s) => s.setLook);
     const openWindow = useWindowStore((s) => s.openWindow);
 
     return (
-        <div className="desk-side" ref={innerRef}>
+        <div className="home">
+            <Intro />
+            {widgets && (
+                <div className="widgets">
+                    <SystemWidget />
+                    <NowWidget />
+                    <FeaturedWidget projects={projects} />
+                    <GithubWidget />
+                </div>
+            )}
             <ul className="desk-icons" aria-label="On the desktop">
                 {projects.map(({ slug, title, image }) => (
                     <li key={slug}>
@@ -32,15 +43,8 @@ const DeskSide = ({ innerRef }) => {
                     </button>
                 </li>
             </ul>
-            {widgets && (
-                <div className="widgets">
-                    <RobotWidget />
-                    <FeaturedWidget projects={projects} />
-                    <GithubWidget />
-                </div>
-            )}
         </div>
     );
 };
 
-export default DeskSide;
+export default Home;

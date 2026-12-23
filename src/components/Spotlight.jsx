@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import AppIcon from './AppIcon';
 import useContentStore from '#store/content';
@@ -6,7 +6,9 @@ import usePrefs from '#store/prefs';
 import useWindowStore from '#store/window';
 import { useAllApps } from '#lib/useDockApps';
 import { buildIndex, search } from '#lib/search';
-import { education, experience } from '#data/profile';
+import { history, moreLinks } from '#data/profile';
+import { allProjects } from '#lib/projects';
+import useStart from '#lib/useStart';
 import { safeHref } from '#lib/text';
 
 const Spotlight = ({ onClose }) => {
@@ -16,17 +18,18 @@ const Spotlight = ({ onClose }) => {
     const content = useContentStore();
     const apps = useAllApps();
     const openWindow = useWindowStore((s) => s.openWindow);
-    const { setTheme, running, setRunning } = usePrefs();
+    const setTheme = usePrefs((s) => s.setTheme);
+    const { system, systems, start } = useStart();
 
-    const index = useMemo(() => buildIndex({
-        content, apps, history: [...experience, education],
+    const index = buildIndex({
+        content: { ...content, projects: allProjects(content.projects), socials: [...content.socials, ...moreLinks] }, apps, history,
         actions: [
             { key: 'dark', title: 'Switch to dark', words: 'theme appearance night', run: () => setTheme('dark') },
             { key: 'light', title: 'Switch to light', words: 'theme appearance day', run: () => setTheme('light') },
-            { key: 'robot', title: running ? 'Stop the robot' : 'Start the robot', run: () => setRunning(!running) },
+            ...systems.filter(({ id }) => id !== system.id).map(({ id, title }) => ({ key: id, title: `Look like ${title}`, words: 'system theme switch', run: () => start(id) })),
         ],
-    }), [content, apps, running, setTheme, setRunning]);
-    const results = useMemo(() => search(index, query), [index, query]);
+    });
+    const results = search(index, query);
 
     useEffect(() => { ref.current.showModal(); }, []);
 

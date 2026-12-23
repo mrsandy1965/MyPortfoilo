@@ -7,6 +7,9 @@ const useUi = create((set) => ({
     look: null, // the project shown by Quick Look, as a slug
     command: null, // { app, name, n }
 
+    starting: null, // the system that is starting up, after the visitor picked it
+
+    startSystem: (starting) => set({ starting, overlay: null, look: null }),
     show: (overlay) => set({ overlay }),
     toggle: (overlay) => set((state) => ({ overlay: state.overlay === overlay ? null : overlay })),
     hide: () => set({ overlay: null }),

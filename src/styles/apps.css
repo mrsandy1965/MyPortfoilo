@@ -41,7 +41,7 @@
   width: 204px;
   padding: 10px;
   overflow-y: auto;
-  border-right: 1px solid rgb(127 145 137 / 0.28);
+  border-right: 1px solid rgb(var(--shade) / 0.28);
 }
 
 .sidebar h4 {
@@ -67,11 +67,11 @@
 }
 
 .sidebar button:hover {
-  background: rgb(127 145 137 / 0.2);
+  background: rgb(var(--shade) / 0.2);
 }
 
 .sidebar button[aria-current] {
-  background: rgb(127 145 137 / 0.34);
+  background: rgb(var(--shade) / 0.34);
   font-weight: 620;
 }
 
@@ -361,7 +361,7 @@
 .site-note {
   flex: none;
   padding: 7px 16px;
-  background: var(--motor);
+  background: var(--mark);
   color: var(--ink-fixed);
   font-size: 14px;
   text-align: center;
@@ -410,7 +410,7 @@
 .monitor tr[aria-selected="true"],
 .monitor tbody tr[aria-selected="true"]:hover {
   background: var(--accent);
-  color: var(--surface);
+  color: var(--on-accent);
 }
 
 .monitor td:nth-child(2) {
@@ -423,7 +423,7 @@
   height: 8px;
   margin-right: 10px;
   border-radius: 4px;
-  background: rgb(127 145 137 / 0.25);
+  background: rgb(var(--shade) / 0.25);
 }
 
 .load i {
@@ -493,7 +493,7 @@
   width: 290px;
   padding: 8px;
   overflow-y: auto;
-  border-right: 1px solid rgb(127 145 137 / 0.28);
+  border-right: 1px solid rgb(var(--shade) / 0.28);
 }
 
 .inbox-list button {
@@ -523,12 +523,12 @@
 }
 
 .inbox-list button:hover {
-  background: rgb(127 145 137 / 0.18);
+  background: rgb(var(--shade) / 0.18);
 }
 
 .inbox-list button[aria-current] {
   background: var(--accent);
-  color: var(--surface);
+  color: var(--on-accent);
 }
 
 .inbox-list button[aria-current] :is(span, small) {
@@ -714,7 +714,7 @@
 }
 
 .step[data-picked="true"] { box-shadow: 0 0 0 2px var(--accent), 0 6px 16px -6px rgb(0 0 0 / 0.4); }
-.step[data-state="running"] { box-shadow: 0 0 0 3px var(--motor); }
+.step[data-state="running"] { box-shadow: 0 0 0 3px var(--mark); }
 .step[data-state="done"] { box-shadow: 0 0 0 2px #2aa35a; }
 
 .step header {
@@ -810,7 +810,7 @@
 .port-out { right: -16px; cursor: crosshair; }
 .port-out:hover::after,
 .port-out[data-on="true"]::after,
-[data-linking="true"] .port-in::after { transform: scale(1.35); background: var(--motor); }
+[data-linking="true"] .port-in::after { transform: scale(1.35); background: var(--mark); }
 
 .flow-foot {
   flex: none;

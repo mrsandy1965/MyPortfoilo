@@ -57,7 +57,7 @@ export const runFlow = async ({ nodes, edges }, { pause = () => Promise.resolve(
 
 export const starterFlow = () => ({
     nodes: [
-        { id: 'n1', kind: 'text', x: 24, y: 150, text: 'Robots follow lines.\nI follow curiosity.' },
+        { id: 'n1', kind: 'text', x: 24, y: 150, text: 'Ideas start small.\nConnected steps make them work.' },
         { id: 'n2', kind: 'capitals', x: 292, y: 24 },
         { id: 'n3', kind: 'count', x: 292, y: 176 },
         { id: 'n4', kind: 'longest', x: 292, y: 328 },

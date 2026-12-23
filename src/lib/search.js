@@ -16,13 +16,13 @@ export const buildIndex = ({ content, apps, actions, history = [] }) => {
         }),
         ...apps.filter((a) => a.id !== 'admin').map((a) => ({
             key: `app-${a.id}`, title: a.title, kind: 'App', icon: a.id,
-            words: { resume: 'resume cv pdf', about: 'bio education experience', contact: 'email message hire', photos: 'gallery pictures', browser: 'safari live sites demo', flow: 'nextflow workflow builder canvas ai automation', racer: 'game play react native', regression: 'statistics gradient descent python streamlit', opensource: 'github pull requests mongoose axios merged', activity: 'skills technologies processes', robot: 'robotics line follower simulation pid controller sensors tune' }[a.id] ?? '',
+            words: { resume: 'resume cv pdf', about: 'bio education experience', contact: 'email message hire', photos: 'gallery pictures', browser: 'safari live sites demo', flow: 'nextflow workflow builder canvas ai automation', racer: 'game play react native', regression: 'statistics gradient descent python streamlit', opensource: 'github pull requests mongoose axios merged', activity: 'skills technologies processes' }[a.id] ?? '',
             open: [a.id, null],
         })),
-        ...history.map((entry) => ({
-            key: `history-${slugify(entry.title)}`, title: entry.title, kind: entry.kind ?? 'Experience', icon: 'about',
-            words: [entry.place, entry.words, entry.dates].join(' '), body: entry.note, open: ['about', slugify(entry.title)],
-        })),
+        ...history.flatMap(({ kind, entries }) => entries.map((entry) => ({
+            key: `history-${slugify(entry.title)}`, title: entry.title, kind, icon: 'about',
+            words: [entry.place, entry.words, entry.dates].join(' '), body: entry.note?.join(' '), open: ['about', slugify(entry.title)],
+        }))),
         ...techStack.flatMap(({ category, items }) => items.map((item) => ({
             key: `skill-${category}-${item}`, title: item, kind: 'Skill', icon: 'about', words: category, open: ['about', null],
         }))),

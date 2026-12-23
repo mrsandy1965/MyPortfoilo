@@ -1,6 +1,6 @@
 # Sandesh Lendve, portfolio
 
-A portfolio that works like a Mac desktop, with its own icons and wallpaper. A line of tape crosses the hills, and a small line-following robot drives along it. Projects and experience are stops on the way. Draw a new line and the robot, and the stops, move to that one.
+A portfolio that works like a computer. It looks like macOS, Windows, Linux, iOS or Android, depending on what the visitor uses, and they can switch to another system. The icons, wallpapers and logo are drawn for this site.
 
 Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** API and **PostgreSQL** (Prisma and Neon) running as a Vercel Function.
 
@@ -8,17 +8,19 @@ Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** A
 
 ## What it does
 
-- Windows with the usual three buttons that drag, resize, snap to the edges, maximise and minimise into the dock
-- A menu bar that changes with the app in front, a Control Centre, notifications that double as a tour, and widgets
+- A home screen for each system: a menu bar and dock on macOS, a taskbar and Start menu on Windows, a top bar and side dock on Linux
+- A switch for the system on the home screen, in the control panel, in Settings, on a right-click, and in the Terminal (`system linux`)
+- Windows that drag, resize, snap to the edges, maximise and minimise
+- Menus that change with the app in front, a control panel, notifications that double as a tour, and widgets
 - Mission Control for every open window, and a grid of all apps
 - Projects in a Finder: folders or a list, tags for each technology, and Quick Look with the Space key
 - A browser window that opens the live projects inside the desktop
-- Apps to play with: NextFlow mini (a workflow canvas), Car Racer, Linear Regression and the Robot lab
+- Apps to play with: NextFlow mini (a workflow canvas), Car Racer and Linear Regression
 - Open source: merged pull requests, with the change itself. Activity Monitor: skills, and the projects that use them
-- A separate phone layout: a home screen with full-screen apps, where the back button works
+- A separate phone layout, for iOS and Android: a home screen with full-screen apps, where the back button works
 - About, Résumé, Photos, Terminal, Contact and a Reading list
 - Search with ⌘K or Ctrl+K. Alt with L, ↑, W or M opens all apps, opens Mission Control, closes a window or minimises it
-- Light and dark appearance, five wallpapers
+- Light and dark appearance, six wallpapers
 - A link for every view, such as `/#/projects/engagecart`
 - Admin for editing all content: open `/#/admin`, or type `admin` in the Terminal
 - Saved content shows at once, then refreshes from the database
@@ -31,7 +33,7 @@ prisma/            Database schema
 scripts/           Seed, build-time content snapshot, sharing tags and the no-JavaScript page
 src/components/    Desktop, phone home screen, windows, dock, menus, widgets, search
 src/windows/       One file per app
-src/lib/           Robot, workflow engine, game and regression rules, menus, search, routing and text helpers
+src/lib/           Visitor's system, workflow engine, game and regression rules, menus, search, routing and text helpers
 src/store/         Content, open windows and visitor settings
 src/data/          Facts from the résumé, and merged pull requests
 tests/             Unit and API tests
@@ -177,7 +179,7 @@ All endpoints share the site's own address. In development, Vite forwards `/api`
 
 ### Introduction, experience and résumé
 
-Edit `src/data/profile.js`. To change the résumé, replace the Google Drive file ID in the three `resume` links there.
+Edit `src/data/profile.js`. To change the résumé, replace `public/resume.pdf`. That file is public, so leave out a phone number or address you don't want online.
 
 ### Projects, skills, posts, photos, links and bio
 

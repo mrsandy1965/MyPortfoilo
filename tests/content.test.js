@@ -3,9 +3,11 @@ import { formatDate, hostOf, safeHref, slugify, splitProjectName } from '../src/
 import { sized } from '../src/lib/image.js';
 import { buildIndex, search } from '../src/lib/search.js';
 import { layersOf, projectsWith, techOf } from '../src/lib/stack.js';
-import { education, experience } from '../src/data/profile.js';
+import { history } from '../src/data/profile.js';
 import { complete, resolvePath, run } from '../src/lib/shell.js';
 import { buildPlainContent } from '../scripts/pageContent.js';
+import { allProjects } from '../src/lib/projects.js';
+import { WALLPAPERS, detectSystem, resolveSystem, systemsFor } from '../src/lib/systems.js';
 import { apps } from '../src/constants/index.js';
 
 const content = {
@@ -49,7 +51,7 @@ describe('images', () => {
 });
 
 describe('search', () => {
-    const index = buildIndex({ content, apps, actions: [], history: [...experience, education] });
+    const index = buildIndex({ content, apps, actions: [], history });
     it('finds projects by name and by technology', () => {
         expect(search(index, 'mess')[0].title).toBe('Messmatee');
         expect(search(index, 'prisma')[0].title).toBe('Messmatee');
@@ -81,8 +83,8 @@ describe('technologies', () => {
 
 describe('terminal', () => {
     const ctx = () => ({
-        content, apps, profile: { name: 'Sandesh Lendve' }, experience, education, openApp: vi.fn(), closeApp: vi.fn(),
-        prefs: { speed: 110, setTuning: vi.fn(), setTheme: vi.fn(), setMat: vi.fn(), setRunning: vi.fn(), setSpeed: vi.fn(), resetTrack: vi.fn() },
+        content, apps, profile: { name: 'Sandesh Lendve' }, history, wallpapers: WALLPAPERS, systems: systemsFor(false), startSystem: vi.fn(), openApp: vi.fn(), closeApp: vi.fn(),
+        prefs: { setTheme: vi.fn(), setWallpaper: vi.fn() },
     });
     it('walks the files', () => {
         expect(run('ls projects', { ctx: ctx() }).out).toEqual(['messmatee/', 'engagecart/']);
@@ -101,13 +103,14 @@ describe('terminal', () => {
         run('admin', { ctx: c });
         expect(c.openApp).toHaveBeenLastCalledWith('admin');
     });
-    it('drives the robot', () => {
+    it('changes the system and the wallpaper', () => {
         const c = ctx();
-        run('robot faster', { ctx: c });
-        expect(c.prefs.setSpeed).toHaveBeenCalledWith(150);
-        run('robot tune 14 0', { ctx: c });
-        expect(c.prefs.setTuning).toHaveBeenCalledWith({ kp: 14, kd: 0 });
-        expect(run('robot tune fast', { ctx: c }).out[0]).toMatch('Usage');
+        run('system linux', { ctx: c });
+        expect(c.startSystem).toHaveBeenCalledWith('linux');
+        expect(run('system ios', { ctx: c }).out[0]).toMatch('Usage');
+        run('wallpaper hills', { ctx: c });
+        expect(c.prefs.setWallpaper).toHaveBeenCalledWith('hills');
+        expect(run('cat certificates.txt', { ctx: c }).out[0].text).toBe('AI For Everyone');
     });
     it('treats built-in object names as unknown commands', () => {
         expect(run('constructor', { ctx: ctx() }).out[0]).toMatch('command not found');
@@ -126,5 +129,40 @@ describe('plain version of the page', () => {
         expect(html).not.toContain('<script>');
         expect(html).not.toContain('javascript:');
         expect(buildPlainContent(content)).toContain('Messmatee');
+    });
+});
+
+describe('the résumé’s projects', () => {
+    it('come first, and the version saved in Admin wins', () => {
+        const saved = [
+            { id: 1, name: 'EngageCart', link: 'https://engage-cart.vercel.app/' },
+            { id: 2, name: 'MESSMATEE', link: 'https://mess-matee.vercel.app/' },
+            { id: 3, name: 'No link' },
+        ];
+        expect(allProjects(saved).map(({ name }) => name)).toEqual(['MESSMATEE', 'Webs Jyoti - Corporate training website', 'Diljit Dosanjh fan page', 'EngageCart', 'No link']);
+        expect(allProjects(saved)[0]).toMatchObject({ id: 2, date: 'October 2025' });
+        const own = { id: 9, name: 'My words', link: 'https://diljitdosanjh.vercel.app' };
+        expect(allProjects([own]).filter(({ link }) => link?.includes('diljit'))).toMatchObject([{ id: 9, name: 'My words' }]);
+    });
+});
+
+describe('the visitor’s system', () => {
+    it.each([
+        ['MacIntel', 'Macintosh; Intel Mac OS X', false, 'macos'],
+        ['Win32', 'Windows NT 10.0; Win64', false, 'windows'],
+        ['Linux x86_64', 'X11; Linux x86_64', false, 'linux'],
+        ['iPhone', 'iPhone; CPU iPhone OS 18_0 like Mac OS X', true, 'ios'],
+        ['Linux armv81', 'Linux; Android 15; Pixel 9', true, 'android'],
+        ['Windows', 'Windows NT 10.0', true, 'android'],
+        ['', '', false, 'linux'],
+    ])('%s %s', (platform, userAgent, phone, expected) => {
+        expect(detectSystem({ platform, userAgent }, phone)).toBe(expected);
+    });
+    it('gives way to the visitor’s choice', () => {
+        vi.stubGlobal('navigator', { platform: 'MacIntel', userAgent: '' });
+        expect(resolveSystem('linux', false)).toBe('linux');
+        expect(resolveSystem('linux', true)).toBe('ios');
+        expect(resolveSystem('auto', false)).toBe('macos');
+        vi.unstubAllGlobals();
     });
 });

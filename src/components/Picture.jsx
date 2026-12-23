@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { sized } from '#lib/image';
 
-// A project without a picture gets its name on the mat instead of an empty box.
+// A project without a picture gets its name instead of an empty box.
 const Picture = ({ src, title, wide }) => {
     const [failed, setFailed] = useState(false);
     if (!src || failed) return <span className="shot shot-name" aria-hidden="true">{title}</span>;

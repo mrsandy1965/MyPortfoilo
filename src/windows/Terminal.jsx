@@ -4,8 +4,11 @@ import usePrefs from '#store/prefs';
 import { useCommand } from '#store/ui';
 import useWindowStore, { frontWindow } from '#store/window';
 import { apps } from '#constants';
-import { education, experience, profile } from '#data/profile';
+import { history as past, moreLinks, profile } from '#data/profile';
+import { allProjects } from '#lib/projects';
 import { complete, run } from '#lib/shell';
+import { WALLPAPERS } from '#lib/systems';
+import useStart from '#lib/useStart';
 import { safeHref } from '#lib/text';
 
 const prompt = (cwd) => `guest@sandesh ${['~', ...cwd].join('/')} $`;
@@ -29,7 +32,11 @@ const Terminal = () => {
     const [recall, setRecall] = useState(0); // how many commands back the arrow keys have gone
     const screen = useRef(null);
     const field = useRef(null);
-    const ctx = { content, profile, experience, education, apps, prefs, openApp: openWindow, closeApp: closeWindow };
+    const { systems, start } = useStart();
+    const ctx = {
+        content: { ...content, projects: allProjects(content.projects), socials: [...content.socials, ...moreLinks] }, profile, history: past, apps, prefs, openApp: openWindow, closeApp: closeWindow,
+        wallpapers: WALLPAPERS, systems, startSystem: start,
+    };
 
     // It may finish loading after the visitor has moved on to another window.
     useEffect(() => { if (frontWindow(useWindowStore.getState().windows) === 'terminal') field.current?.focus({ preventScroll: true }); }, []);

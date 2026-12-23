@@ -1,30 +1,33 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { apps } from '#constants';
+import { systemNow } from '#lib/useSystem';
 
-const BAR = 36;
-const DOCK = 92;
 const EDGE = 12;
 
-export const workArea = () => ({
-    x: 0, y: BAR, w: window.innerWidth, h: window.innerHeight - BAR,
-});
-
-// The largest a window gets when it is maximised or snapped: down to the top of the dock.
-export const fullArea = () => {
-    const view = workArea();
-    return { ...view, h: Math.max(280, view.h - DOCK + EDGE) };
+// The part of the screen the system's bars leave free.
+export const workArea = () => {
+    const { top = 0, right = 0, bottom = 0, left = 0 } = systemNow().inset ?? {};
+    return { x: left, y: top, w: window.innerWidth - left - right, h: Math.max(280, window.innerHeight - top - bottom) };
 };
 
 // Opens each window to the right of the introduction, cascading so none hides another completely.
-export const placeWindow = ({ width, height, side }, openCount, view) => {
+export const placeWindow = ({ width, height }, openCount, view) => {
     const w = Math.min(width, view.w - EDGE * 2);
-    const h = Math.min(height, view.h - DOCK - EDGE);
-    if (side === 'right') return { x: view.w - w - EDGE, y: view.y + EDGE, w, h };
+    const h = Math.min(height, view.h - EDGE * 2);
     const shift = (openCount % 5) * 28;
-    const x = Math.min(view.w - w - EDGE, Math.max(EDGE, (view.w - w) * 0.72 + shift));
-    const y = Math.min(view.y + view.h - DOCK - h, view.y + EDGE + shift);
+    const x = view.x + Math.min(view.w - w - EDGE, Math.max(EDGE, (view.w - w) * 0.72 + shift));
+    const y = Math.min(view.y + view.h - EDGE - h, view.y + EDGE + shift);
     return { x: Math.round(x), y: Math.round(Math.max(view.y, y)), w, h };
+};
+
+// Brings a window back inside the free part of the screen, for instance after a change of system.
+export const fit = (rect, view) => {
+    const w = Math.min(rect.w, view.w);
+    const h = Math.min(rect.h, view.h);
+    return {
+        x: Math.max(view.x, Math.min(rect.x, view.x + view.w - w)), y: Math.max(view.y, Math.min(rect.y, view.y + view.h - h)), w, h,
+    };
 };
 
 const useWindowStore = create(immer((set) => ({
@@ -71,6 +74,10 @@ const useWindowStore = create(immer((set) => ({
     setRect: (id, rect) => set((state) => {
         const win = state.windows[id];
         if (win) { win.rect = rect; win.maximized = false; }
+    }),
+    refit: () => set((state) => {
+        const view = workArea();
+        Object.values(state.windows).forEach((win) => { win.rect = fit(win.rect, view); });
     }),
     setParam: (id, param) => set((state) => {
         if (state.windows[id]) state.windows[id].param = param;

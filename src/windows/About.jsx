@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react';
 import useContentStore from '#store/content';
-import { education, experience, profile } from '#data/profile';
+import { history, profile } from '#data/profile';
 import useWindowStore from '#store/window';
 import { sized } from '#lib/image';
+import { allProjects } from '#lib/projects';
 import { projectsWith } from '#lib/stack';
-import { slugify } from '#lib/text';
+import { safeHref, slugify } from '#lib/text';
 
-const Entry = ({ title, place, dates, note, picked }) => (
+const Entry = ({ title, place, dates, note, link, picked }) => (
     <li id={`about-${slugify(title)}`} data-picked={picked || undefined}>
         <p className="entry-dates">{dates}</p>
         <div>
             <h5>{title}</h5>
             <p className="entry-place">{place}</p>
-            {note && <p>{note}</p>}
+            {note?.length === 1 && <p>{note[0]}</p>}
+            {note?.length > 1 && <ul>{note.map((text) => <li key={text}>{text}</li>)}</ul>}
+            {link && <a className="link" href={safeHref(link.href)} target="_blank" rel="noopener noreferrer">{link.text}</a>}
         </div>
     </li>
 );
@@ -20,7 +23,7 @@ const Entry = ({ title, place, dates, note, picked }) => (
 const About = () => {
     const about = useContentStore((s) => s.about);
     const techStack = useContentStore((s) => s.techStack);
-    const projects = useContentStore((s) => s.projects);
+    const projects = allProjects(useContentStore((s) => s.projects));
     const param = useWindowStore((s) => s.windows.about?.param);
     const openWindow = useWindowStore((s) => s.openWindow);
     const [noPhoto, setNoPhoto] = useState(false);
@@ -43,11 +46,12 @@ const About = () => {
                 </div>
             </div>
 
-            <h4>Experience</h4>
-            <ol className="entries">{experience.map((entry) => <Entry key={entry.title + entry.dates} {...entry} picked={slugify(entry.title) === param} />)}</ol>
-
-            <h4>Education</h4>
-            <ol className="entries"><Entry {...education} picked={slugify(education.title) === param} /></ol>
+            {history.map(({ id, title, entries }) => (
+                <section key={id}>
+                    <h4>{title}</h4>
+                    <ol className="entries">{entries.map((entry) => <Entry key={entry.title + entry.dates} {...entry} picked={slugify(entry.title) === param} />)}</ol>
+                </section>
+            ))}
 
             {techStack.length > 0 && (
                 <>

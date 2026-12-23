@@ -1,24 +1,33 @@
 import { useEffect } from 'react';
-import { IconLight } from '#components/AppIcon';
+import { IconColors } from '#components/AppIcon';
 import Desktop from '#components/Desktop';
 import Launchpad from '#components/Launchpad';
 import PhoneHome from '#components/PhoneHome';
 import QuickLook from '#components/QuickLook';
 import Spotlight from '#components/Spotlight';
+import StartMenu from '#components/StartMenu';
+import Startup from '#components/Startup';
+import Wallpaper from '#components/Wallpaper';
 import useContentStore from '#store/content';
 import usePrefs from '#store/prefs';
 import useUi from '#store/ui';
 import { useIsDark, useIsPhone } from '#lib/useMedia';
+import useSystem from '#lib/useSystem';
 import useRoute from '#lib/useRoute';
-import { MATS } from '#constants';
 import { preloadViews } from '#windows';
+
+// The colour at the top of each wallpaper, for the browser's own bar.
+const COLORS = { waves: '#1b2c78', ribbons: '#072d6c', contours: '#2f0c2f', bubbles: '#223389', shapes: '#123c3a', hills: '#245e88' };
 
 const App = () => {
     const fetchContent = useContentStore((s) => s.fetchContent);
-    const { theme, mat } = usePrefs();
+    const { theme, wallpaper } = usePrefs();
     const dark = useIsDark(theme);
     const phone = useIsPhone();
-    const { overlay, look, hide, toggle } = useUi();
+    const system = useSystem();
+    const scene = wallpaper === 'auto' ? system.scene : wallpaper;
+    const { overlay, look, starting, hide, toggle } = useUi();
+    const Apps = system.id === 'windows' ? StartMenu : Launchpad;
 
     useRoute(phone);
 
@@ -26,13 +35,11 @@ const App = () => {
     useEffect(() => { fetchContent(); preloadViews(); }, [fetchContent]);
 
     useEffect(() => {
-        const colors = MATS.find((m) => m.id === mat) ?? MATS[0];
         const root = document.documentElement;
         root.dataset.theme = dark ? 'dark' : 'light';
-        root.dataset.scene = colors.scene ? colors.id : '';
-        root.style.setProperty('--mat', dark ? colors.dark : colors.light);
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? colors.dark : colors.light);
-    }, [dark, mat]);
+        root.dataset.system = system.id;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#15171c' : COLORS[scene]);
+    }, [dark, system.id, scene]);
 
     useEffect(() => {
         const onKeyDown = (e) => {
@@ -46,11 +53,13 @@ const App = () => {
 
     return (
         <>
-            <IconLight />
+            <IconColors />
+            <Wallpaper scene={scene} />
             {phone ? <PhoneHome /> : <Desktop />}
             {overlay === 'search' && <Spotlight onClose={hide} />}
-            {overlay === 'launchpad' && <Launchpad onClose={hide} />}
+            {overlay === 'launchpad' && <Apps onClose={hide} />}
             {look && <QuickLook />}
+            {starting && <Startup id={starting} />}
         </>
     );
 };

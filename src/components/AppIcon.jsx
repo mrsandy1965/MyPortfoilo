@@ -1,115 +1,123 @@
-// One icon set, drawn for this desktop. All share a 64-unit tile.
+import useSystem from '#lib/useSystem';
+
+const gear = Array.from({ length: 8 }, (_, i) => `rotate(${i * 45} 32 32)`);
+
+// Each app is a pair of colours and a drawing. The drawing gets `main`, `soft` and `cut` (what shows through it):
+// white on a coloured tile, or the app's own colour where the tile is light or, as on Windows, missing.
+// `tile: 'light'` is a pale tile, `tile: 'solid'` keeps its tile on every system.
 const art = {
-    projects: ['#1f4fd8', <>
-        <path d="M13 21a4 4 0 0 1 4-4h9l5 5h16a4 4 0 0 1 4 4v3H13z" fill="#a9c1ff" />
-        <rect x="13" y="26" width="38" height="23" rx="4" fill="#fff" />
-        <path d="m28 33-4.5 4.5L28 42m8-9 4.5 4.5L36 42" fill="none" stroke="#1f4fd8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </>],
-    about: ['#ffc61a', <>
-        <circle cx="32" cy="25" r="9.5" fill="#15211e" />
-        <path d="M13 55c1-12 9-17 19-17s18 5 19 17z" fill="#15211e" />
-        <path d="M27 38h10l-5 9z" fill="#ffc61a" />
-    </>],
-    resume: ['#f3f5ef', <>
-        <path d="M18 10h20l9 9v33a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" fill="#fff" stroke="#c9d2cb" strokeWidth="1.5" />
-        <path d="M38 10v9h9" fill="#dfe6e0" stroke="#c9d2cb" strokeWidth="1.5" strokeLinejoin="round" />
-        <rect x="21" y="25" width="14" height="4" rx="2" fill="#15211e" />
-        <path d="M22 35h19M22 41h19M22 47h12" stroke="#93a099" strokeWidth="2.5" strokeLinecap="round" />
-    </>],
-    robot: ['#2b8fc4', <>
-        <path d="M0 45c14 1 18-5 26-5s18 6 38 2" fill="none" stroke="#f3f5ef" strokeWidth="6" />
-        <rect x="19" y="13" width="26" height="29" rx="5" fill="#1f4fd8" stroke="#fff" strokeWidth="2.5" />
-        <rect x="11" y="19" width="6" height="18" rx="2.5" fill="#15211e" /><rect x="47" y="19" width="6" height="18" rx="2.5" fill="#15211e" />
-        <circle cx="26" cy="22" r="3" fill="#ff4b33" /><circle cx="38" cy="22" r="3" fill="#ff4b33" />
-        <rect x="25" y="30" width="14" height="6" rx="1.5" fill="#ffc61a" />
-    </>],
-    photos: ['#e4572e', <>
-        <rect x="12" y="15" width="40" height="34" rx="4" fill="#fff" />
-        <rect x="16" y="19" width="32" height="26" rx="1.5" fill="#bfe3f5" />
-        <circle cx="39.5" cy="26.5" r="4" fill="#ffc61a" />
-        <path d="m16 45 10-14 8 9 4-4 10 9z" fill="#1e6f5c" />
-    </>],
-    reading: ['#7a3e9d', <>
-        <path d="M32 21c-5-4-12-4.5-19-3.5V46c7-1 14-.5 19 3.5 5-4 12-4.5 19-3.5V17.5C44 16.5 37 17 32 21z" fill="#fff" />
-        <path d="M32 21v28.5" stroke="#7a3e9d" strokeWidth="2" />
-        <path d="M41 16.7v13l3.5-3 3.5 3v-12.5z" fill="#ffc61a" />
-    </>],
-    terminal: ['#15211e', <>
-        <path d="m15 23 9 8-9 8" fill="none" stroke="#ffc61a" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M30 41h18" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" />
-    </>],
-    contact: ['#17866b', <>
-        <rect x="11" y="18" width="42" height="29" rx="4" fill="#fff" />
-        <path d="m13 21 19 14 19-14" fill="none" stroke="#17866b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </>],
-    settings: ['#66736d', <>
-        <path d="M14 22h36M14 32h36M14 42h36" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
-        <circle cx="25" cy="22" r="5" fill="#ffc61a" /><circle cx="41" cy="32" r="5" fill="#ffc61a" /><circle cx="21" cy="42" r="5" fill="#ffc61a" />
-    </>],
-    browser: ['#dfe9f7', <>
-        <circle cx="32" cy="32" r="20" fill="#1f4fd8" />
-        <path d="M12 32h40M32 12c-13 12-13 28 0 40c13-12 13-28 0-40z" fill="none" stroke="#dfe9f7" strokeWidth="2.5" />
-        <path d="m34 34 16 6-7 3-3 7z" fill="#ffc61a" stroke="#15211e" strokeWidth="2" strokeLinejoin="round" />
-    </>],
-    flow: ['#6a3fc4', <>
-        <path d="M22 20h8c8 0 4 24 12 24M22 44h20M22 20h20" fill="none" stroke="#cdb9ff" strokeWidth="3" />
-        <rect x="10" y="13" width="15" height="14" rx="4" fill="#fff" /><rect x="10" y="37" width="15" height="14" rx="4" fill="#fff" />
-        <rect x="39" y="13" width="15" height="14" rx="4" fill="#ffc61a" /><rect x="39" y="37" width="15" height="14" rx="4" fill="#ffc61a" />
-    </>],
-    racer: ['#2a3034', <>
-        <path d="M32 0v10M32 20v10M32 54v10" stroke="#f3f5ef" strokeWidth="3" opacity="0.55" />
-        <rect x="19" y="12" width="26" height="42" rx="6" fill="#4c8bff" stroke="#163a85" strokeWidth="2.5" />
-        <rect x="27" y="13" width="10" height="40" fill="#8af5ff" />
-        <rect x="23" y="20" width="18" height="12" rx="3" fill="#eef4ff" />
-        <rect x="22" y="48" width="6" height="3.5" rx="1.5" fill="#ff4d4d" /><rect x="36" y="48" width="6" height="3.5" rx="1.5" fill="#ff4d4d" />
-    </>],
-    regression: ['#fbfcfb', <>
-        <path d="M13 12v39h39" fill="none" stroke="#b9c4bd" strokeWidth="3" strokeLinecap="round" />
-        <path d="m17 45 33-29" stroke="#c8431f" strokeWidth="4" strokeLinecap="round" />
-        <g fill="#1f4fd8"><circle cx="21" cy="36" r="3.4" /><circle cx="28" cy="41" r="3.4" /><circle cx="33" cy="26" r="3.4" /><circle cx="41" cy="30" r="3.4" /><circle cx="46" cy="14" r="3.4" /></g>
-    </>],
-    opensource: ['#23803f', <>
-        <path d="M22 22v20M22 25c0 9 20 5 20 14" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="22" cy="18" r="5.5" fill="#23803f" stroke="#fff" strokeWidth="4" /><circle cx="22" cy="46" r="5.5" fill="#23803f" stroke="#fff" strokeWidth="4" />
-        <circle cx="42" cy="43" r="5.5" fill="#ffc61a" stroke="#fff" strokeWidth="4" />
-    </>],
-    activity: ['#101917', <>
-        <rect x="10" y="14" width="44" height="36" rx="5" fill="#1c2b26" />
-        <path d="M10 34h11l4-11 7 20 5-13 3 4h14" fill="none" stroke="#5be08a" strokeWidth="3" strokeLinejoin="round" />
-    </>],
-    launchpad: ['#8b98a0', <>
-        {['#ff6157', '#ffc61a', '#2aca44', '#1f4fd8', '#fff', '#e4572e', '#7a3e9d', '#8af5ff', '#15211e'].map((fill, i) => (
-            <rect key={fill} x={13 + (i % 3) * 14} y={13 + Math.floor(i / 3) * 14} width="10" height="10" rx="3" fill={fill} />
-        ))}
-    </>],
-    mission: ['#334b73', <>
-        <rect x="10" y="15" width="25" height="17" rx="2.5" fill="#fff" /><rect x="39" y="15" width="15" height="17" rx="2.5" fill="#a9c1ff" />
-        <rect x="10" y="36" width="15" height="14" rx="2.5" fill="#a9c1ff" /><rect x="29" y="36" width="25" height="14" rx="2.5" fill="#fff" />
-    </>],
-    admin: ['#454c50', <>
-        <rect x="17" y="29" width="30" height="22" rx="4" fill="#fff" />
-        <path d="M23 29v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#fff" strokeWidth="4" />
-        <circle cx="32" cy="38" r="3.5" fill="#454c50" /><path d="M32 40v5" stroke="#454c50" strokeWidth="3" strokeLinecap="round" />
-    </>],
+    projects: { colors: ['#5cb8ff', '#1467dc'], draw: ({ main, soft }) => <>
+        <path d="M12 20a4 4 0 0 1 4-4h10.5l5 5H48a4 4 0 0 1 4 4v8H12z" fill={soft} />
+        <path d="M12 29a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v16a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill={main} />
+    </> },
+    about: { colors: ['#ffb45e', '#ee5a24'], draw: ({ main }) => <>
+        <circle cx="32" cy="23.5" r="9.5" fill={main} />
+        <path d="M14 51c0-9.5 8-14.5 18-14.5S50 41.5 50 51z" fill={main} />
+    </> },
+    resume: { colors: ['#8fa1c4', '#4d5f86'], draw: ({ main, cut }) => <>
+        <path d="M21 10h15l11 11v30a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" fill={main} />
+        <path d="M36 10v8a3 3 0 0 0 3 3h8z" fill={cut} opacity="0.45" />
+        <path d="M24 31h17M24 38h17M24 45h10" stroke={cut} strokeWidth="3" strokeLinecap="round" /><circle cx="26" cy="22" r="3" fill={cut} />
+    </> },
+    browser: { colors: ['#36c3ff', '#0a63e0'], tile: 'light', draw: ({ main }) => <>
+        <circle cx="32" cy="32" r="22" fill={main} />
+        <path d="M10 32h44M32 10c-14 13-14 31 0 44M32 10c14 13 14 31 0 44" fill="none" stroke="#fff" strokeWidth="2" opacity="0.6" />
+        <path d="m45 19-9 17-17 9 9-17z" fill="#fff" /><path d="m45 19-9 17-8-8z" fill="#ff5a36" />
+    </> },
+    flow: { colors: ['#b48cff', '#6330dc'], draw: ({ main, soft }) => <>
+        <path d="M22 32h9m0 0c5 0 3-13 9-13m-9 13c5 0 3 13 9 13" fill="none" stroke={soft} strokeWidth="3.5" />
+        <rect x="11" y="24" width="15" height="16" rx="4.5" fill={main} /><rect x="38" y="11" width="15" height="16" rx="4.5" fill={main} /><rect x="38" y="37" width="15" height="16" rx="4.5" fill={main} />
+    </> },
+    racer: { colors: ['#4a5262', '#1a1e27'], tile: 'solid', draw: () => <>
+        <path d="M23 4 11 60h42L41 4z" fill="#69738a" opacity="0.55" /><path d="M32 6v7M32 18v7" stroke="#fff" strokeWidth="2.5" opacity="0.8" />
+        <path d="M22 33c1-5 3-7 10-7s9 2 10 7l4 4v13a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-1H25v1a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V37z" fill="#ff4b3e" />
+        <path d="M24.5 34c.7-3 2-4.5 7.5-4.5s6.8 1.5 7.5 4.5z" fill="#d9f1ff" /><circle cx="23" cy="42" r="2.5" fill="#ffe08a" /><circle cx="41" cy="42" r="2.5" fill="#ffe08a" />
+    </> },
+    regression: { colors: ['#ff7a59', '#e23d5c'], tile: 'light', draw: ({ main }) => <>
+        <path d="M13 11v37a4 4 0 0 0 4 4h36" fill="none" stroke="#9aa5ba" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="m20 43 30-27" stroke={main} strokeWidth="5" strokeLinecap="round" />
+        <g fill="#2a62e8"><circle cx="24" cy="31" r="3.6" /><circle cx="33" cy="41" r="3.6" /><circle cx="35" cy="21" r="3.6" /><circle cx="45" cy="31" r="3.6" /></g>
+    </> },
+    opensource: { colors: ['#43d17f', '#0f8b4c'], draw: ({ main, soft }) => <>
+        <path d="M21 20v24M21 27c0 10 22 4 22 13" fill="none" stroke={soft} strokeWidth="4.5" strokeLinecap="round" />
+        <circle cx="21" cy="17" r="6.5" fill={main} /><circle cx="21" cy="47" r="6.5" fill={main} /><circle cx="43" cy="43" r="6.5" fill={main} />
+    </> },
+    terminal: { colors: ['#454c5c', '#12151c'], tile: 'solid', draw: () => <>
+        <path d="m16 22 10 9-10 9" fill="none" stroke="#5df2a0" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M32 42h15" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" />
+    </> },
+    contact: { colors: ['#3fe0c5', '#058c9c'], draw: ({ main, cut }) => <>
+        <rect x="11" y="17" width="42" height="31" rx="5" fill={main} />
+        <path d="m14 21 15.5 13a4 4 0 0 0 5 0L50 21" fill="none" stroke={cut} strokeWidth="3" strokeLinecap="round" />
+    </> },
+    activity: { colors: ['#454c5c', '#12151c'], tile: 'solid', draw: () => (
+        <path d="M10 33h11l4.5-13 8.5 25 5.5-17 3 5H54" fill="none" stroke="#ffd24a" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
+    ) },
+    photos: { colors: ['#ffc94d', '#f58a1f'], tile: 'light', draw: ({ main }) => <>
+        <rect x="10" y="14" width="44" height="36" rx="6" fill="#45b4f5" /><circle cx="42" cy="25" r="5" fill={main} />
+        <path d="M10 42l13-14 11 12 6-6 14 13a6 6 0 0 1-6 3H16a6 6 0 0 1-6-6z" fill="#17915a" />
+    </> },
+    reading: { colors: ['#ff86a8', '#dc2f62'], draw: ({ main, soft }) => <>
+        <path d="M31 19c-5-3.5-11-4.5-19-4v30c8-.5 14 .5 19 4z" fill={main} /><path d="M33 19c5-3.5 11-4.5 19-4v30c-8-.5-14 .5-19 4z" fill={soft} />
+    </> },
+    settings: { colors: ['#b3bccb', '#667084'], draw: ({ main, cut }) => <>
+        <g fill={main}>{gear.map((turn) => <rect key={turn} x="27.5" y="9" width="9" height="12" rx="2.5" transform={turn} />)}<circle cx="32" cy="32" r="16.5" /></g>
+        <circle cx="32" cy="32" r="7" fill={cut} />
+    </> },
+    launchpad: { colors: ['#6f7cf7', '#3a3fc4'], draw: ({ main, soft }) => <>
+        {Array.from({ length: 9 }, (_, i) => <rect key={i} x={13.5 + (i % 3) * 14} y={13.5 + Math.floor(i / 3) * 14} width="9" height="9" rx="3" fill={i % 2 ? soft : main} />)}
+    </> },
+    mission: { colors: ['#8a9ab8', '#46546f'], draw: ({ main, soft }) => <>
+        <rect x="11" y="14" width="25" height="17" rx="3" fill={main} /><rect x="40" y="14" width="13" height="17" rx="3" fill={soft} />
+        <rect x="11" y="35" width="13" height="15" rx="3" fill={soft} /><rect x="28" y="35" width="25" height="15" rx="3" fill={main} />
+    </> },
+    admin: { colors: ['#6b7486', '#363d4b'], draw: ({ main, cut }) => <>
+        <path d="M23 30v-6a9 9 0 0 1 18 0v6" fill="none" stroke={main} strokeWidth="4.5" /><rect x="16" y="28" width="32" height="24" rx="5" fill={main} />
+        <circle cx="32" cy="38" r="3.5" fill={cut} /><path d="M32 40v5" stroke={cut} strokeWidth="3" strokeLinecap="round" />
+    </> },
 };
 
-// The light that falls on every icon. App.jsx puts it on the page once.
-export const IconLight = () => (
+// The rounded square whose sides keep curving, instead of a square with round corners.
+const squircle = (() => {
+    const side = (value) => Math.sign(value) * Math.abs(value) ** 0.4;
+    const points = Array.from({ length: 72 }, (_, i) => {
+        const t = (i / 72) * Math.PI * 2;
+        return `${(32 + 32 * side(Math.cos(t))).toFixed(2)} ${(32 + 32 * side(Math.sin(t))).toFixed(2)}`;
+    });
+    return `M${points.join('L')}z`;
+})();
+
+const TILE = {
+    macos: (props) => <path d={squircle} {...props} />,
+    ios: (props) => <path d={squircle} {...props} />,
+    windows: (props) => <rect x="8" y="8" width="48" height="48" rx="9" {...props} />,
+    linux: (props) => <rect width="64" height="64" rx="13" {...props} />,
+    android: (props) => <circle cx="32" cy="32" r="32" {...props} />,
+};
+
+// The colours every icon uses. App.jsx puts them on the page once.
+export const IconColors = () => (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-        <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.22" /><stop offset="0.5" stopColor="#fff" stopOpacity="0" />
-            <stop offset="1" stopColor="#000" stopOpacity="0.14" />
-        </linearGradient>
+        {Object.entries({ ...Object.fromEntries(Object.entries(art).map(([id, { colors }]) => [id, colors])), paper: ['#ffffff', '#e6eaf2'] }).map(([id, [top, bottom]]) => (
+            <linearGradient key={id} id={`icon-${id}`} x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stopColor={top} /><stop offset="1" stopColor={bottom} /></linearGradient>
+        ))}
+        <linearGradient id="icon-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.55" /><stop offset="0.4" stopColor="#fff" stopOpacity="0" /></linearGradient>
     </svg>
 );
 
 const AppIcon = ({ id, className }) => {
-    const [color, drawing] = art[id];
+    const system = useSystem().id;
+    const { colors, tile, draw } = art[id];
+    const own = `url(#icon-${id})`;
+    const free = system === 'windows' && tile !== 'solid';
+    const onColor = !free && tile !== 'light';
+    const drawing = draw(onColor ? { main: '#fff', soft: 'rgb(255 255 255 / 0.6)', cut: colors[1] } : { main: own, soft: colors[0], cut: '#fff' });
+    const shape = TILE[system];
     return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
-            <rect width="64" height="64" rx="15" fill={color} />
-            {drawing}
-            <rect width="64" height="64" rx="15" fill="url(#gloss)" />
+        <svg viewBox={system === 'windows' ? '7 7 50 50' : '0 0 64 64'} className={className} aria-hidden="true" focusable="false">
+            {!free && shape({ fill: tile === 'light' ? 'url(#icon-paper)' : own })}
+            {system === 'android' ? <g transform="translate(5.8 5.8) scale(0.82)">{drawing}</g> : drawing}
+            {['macos', 'ios'].includes(system) && <path d={squircle} fill="none" stroke="url(#icon-edge)" strokeWidth="1.2" transform="translate(0.6 0.6) scale(0.981)" />}
         </svg>
     );
 };

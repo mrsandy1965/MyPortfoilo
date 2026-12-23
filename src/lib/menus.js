@@ -4,7 +4,7 @@ const OWN = {
     projects: ({ prefs, project, openWindow, setLook, go }) => ({
         file: [
             { label: 'Quick Look', disabled: !project, run: () => setLook(project.slug) },
-            { label: 'Open the live site', disabled: !project?.live, run: () => openWindow('browser', project.slug) },
+            { label: 'Open the live site', disabled: !project?.live, run: () => (project.framed ? openWindow('browser', project.slug) : go(project.live)) },
             { label: 'View the code', disabled: !project?.code, run: () => go(project.code) },
         ],
         view: [
@@ -39,21 +39,11 @@ const OWN = {
             { label: 'Run gradient descent', run: () => send('regression', 'descend') },
         ]],
     }),
-    robot: ({ prefs, tunings }) => ({
-        extra: ['Robot', [
-            { label: prefs.running ? 'Stop' : 'Start', run: () => prefs.setRunning(!prefs.running) },
-            null,
-            ...tunings.map(({ title, values }) => ({
-                label: title, checked: prefs.tuning.kp === values.kp && prefs.tuning.kd === values.kd, run: () => prefs.setTuning(values),
-            })),
-            null,
-            { label: 'Put the original line back', disabled: prefs.track.id === 'original', run: prefs.resetTrack },
-        ]],
-    }),
 };
 
 export const buildMenus = (ctx) => {
-    const { front, apps, windows, prefs, name, openWindow, closeWindow, closeAll, minimize, toggleMaximize, focusWindow, show, tour } = ctx;
+    const { front, apps, windows, prefs, name, openWindow, closeWindow, closeAll, minimize, toggleMaximize, focusWindow, show, tour, system, systems = [], startSystem } = ctx;
+    const quit = system.id === 'macos' ? 'Quit' : 'Close';
     const app = apps.find(({ id }) => id === front);
     const own = OWN[front]?.(ctx) ?? {};
     const open = apps.filter(({ id }) => windows[id]?.open);
@@ -66,16 +56,18 @@ export const buildMenus = (ctx) => {
                 { label: 'Take the tour', run: tour },
                 { label: 'Search', keys: 'mod K', run: () => show('search') },
                 { label: 'All apps', keys: 'alt L', run: () => show('launchpad') },
+                null,
+                ...systems.map(({ id, title }) => ({ label: `Look like ${title}`, checked: id === system.id, run: () => startSystem(id) })),
             ],
         },
         {
             id: 'app', title: app?.title ?? 'Desktop', strong: true, items: [
                 ...(app ? [
                     { label: `Minimise ${app.title}`, keys: 'alt M', run: () => minimize(front) },
-                    { label: `Quit ${app.title}`, keys: 'alt W', run: () => closeWindow(front) },
+                    { label: `${quit} ${app.title}`, keys: 'alt W', run: () => closeWindow(front) },
                     null,
                 ] : []),
-                { label: 'Quit every app', disabled: !open.length, run: closeAll },
+                { label: `${quit} every app`, disabled: !open.length, run: closeAll },
             ],
         },
         {
@@ -102,7 +94,7 @@ export const buildMenus = (ctx) => {
             id: 'window', title: 'Window', items: [
                 { label: 'Fill the screen', checked: !!windows[front]?.maximized, disabled: !app, run: () => toggleMaximize(front) },
                 { label: 'Minimise', keys: 'alt M', disabled: !app, run: () => minimize(front) },
-                { label: 'Mission Control', keys: 'alt ↑', disabled: !open.length, run: () => show('mission') },
+                { label: system.overview, keys: 'alt ↑', disabled: !open.length, run: () => show('mission') },
                 ...(open.length ? [null] : []),
                 ...open.map(({ id, title }) => ({
                     label: title, checked: id === front,

@@ -10,7 +10,7 @@ import useProjects from '#lib/useProjects';
 import { layerOf, projectsWith, techIn, techOf } from '#lib/stack';
 import { slugify } from '#lib/text';
 
-const MADE = [['flow', 'NextFlow mini'], ['racer', 'Car Racer'], ['regression', 'Linear Regression'], ['robot', 'Robot lab']];
+const MADE = [['flow', 'NextFlow mini'], ['racer', 'Car Racer'], ['regression', 'Linear Regression']];
 
 const Sidebar = ({ param, tags, onPick }) => {
     const openWindow = useWindowStore((s) => s.openWindow);

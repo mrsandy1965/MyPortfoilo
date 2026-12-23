@@ -1,6 +1,6 @@
 // Sorts a project's technologies into the parts of the system they belong to.
 const LAYERS = [
-    { id: 'browser', title: 'In the browser', items: ['React.js', 'Next.js', 'HTML', 'CSS', 'Tailwind CSS', 'React Native', 'Expo', 'JavaScript', 'TypeScript', 'Vue'] },
+    { id: 'browser', title: 'In the browser', items: ['React.js', 'Next.js', 'HTML', 'CSS', 'Tailwind CSS', 'React Native', 'Expo', 'JavaScript', 'TypeScript', 'Vue', 'Framer Motion', 'Radix UI'] },
     { id: 'server', title: 'On the server', items: ['Node.js', 'Express', 'Socket.io', 'Python', 'FastAPI', 'Django'] },
     { id: 'data', title: 'Storing the data', items: ['PostgreSQL', 'MongoDB', 'MySQL', 'Prisma', 'Mongoose', 'NeonDB', 'Redis'] },
     { id: 'service', title: 'Outside services', items: ['Gemini-API', 'OpenAI', 'Cloudinary', 'AWS', 'Stripe', 'Docker'] },

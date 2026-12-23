@@ -1,21 +1,26 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Minus, Plus, X } from 'lucide-react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Menu as MenuIcon, Minus, Plus, Square, X } from 'lucide-react';
+import AppIcon from './AppIcon';
+import Menu from './Menu';
+import MenuStrip from './MenuStrip';
+import useDismiss from '#lib/useDismiss';
+import useMenus from '#lib/useMenus';
 import useUi from '#store/ui';
-import useWindowStore, { frontWindow, fullArea, workArea } from '#store/window';
+import useWindowStore, { frontWindow, workArea } from '#store/window';
 import { useReducedMotion } from '#lib/useMedia';
 import { views } from '#windows';
 
 const MIN = { w: 380, h: 280 };
 const HANDLES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
-const dockTarget = (id) => document.querySelector(`[data-dock="${id}"]`) ?? document.querySelector('.dock');
+const dockTarget = (id) => document.querySelector(`[data-dock="${id}"]`) ?? document.querySelector('.dock, .taskbar');
 
 // Where a window lands when it is dragged to an edge of the screen.
 const snapZone = (x, y) => {
-    const view = fullArea();
-    if (y <= view.y + 2) return { x: 0, y: view.y, w: view.w, h: view.h };
-    if (x <= 4) return { x: 0, y: view.y, w: view.w / 2, h: view.h };
-    if (x >= view.w - 5) return { x: view.w / 2, y: view.y, w: view.w / 2, h: view.h };
+    const view = workArea();
+    if (y <= view.y + 2) return view;
+    if (x <= view.x + 4) return { ...view, w: view.w / 2 };
+    if (x >= view.x + view.w - 5) return { x: view.x + view.w / 2, y: view.y, w: view.w / 2, h: view.h };
     return null;
 };
 
@@ -32,8 +37,46 @@ const resize = (rect, dir, dx, dy) => {
     return next;
 };
 
+const Buttons = ({ title, maximized, order, icons, onClose, onMinimize, onMaximize }) => {
+    const all = {
+        close: ['light-close', onClose, `Close ${title}`, icons.close],
+        min: ['light-min', onMinimize, `Minimise ${title}`, icons.min],
+        max: ['light-max', onMaximize, `${maximized ? 'Restore' : 'Maximise'} ${title}`, icons.max],
+    };
+    return (
+        <div className="lights">
+            {order.map((id) => {
+                const [name, run, label, Icon] = all[id];
+                return <button key={id} type="button" className={name} onClick={run} aria-label={label}><Icon /></button>;
+            })}
+        </div>
+    );
+};
+
+// On macOS an app's menus are in the menu bar. The other systems keep them in the window.
+const OwnMenus = ({ id, joined }) => {
+    const menus = useMenus(id).filter((menu) => ['file', 'view', 'extra'].includes(menu.id));
+    const ref = useRef(null);
+    const [open, setOpen] = useState(false);
+    const close = useCallback(() => setOpen(false), []);
+    useDismiss(ref, open, close);
+    if (!joined) return <MenuStrip menus={menus} label="App menus" />;
+    return (
+        <div className="own-menu" ref={ref}>
+            <button type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><MenuIcon /></button>
+            {open && <Menu label="Menu" onClose={close} items={menus.toReversed().flatMap(({ items }, i) => (i ? [null, ...items] : items))} />}
+        </div>
+    );
+};
+
+const FRAMES = {
+    macos: { order: ['close', 'min', 'max'], icons: { close: X, min: Minus, max: Plus } },
+    windows: { order: ['min', 'max', 'close'], icons: { close: X, min: Minus, max: Square } },
+    linux: { order: ['min', 'max', 'close'], icons: { close: X, min: Minus, max: Square } },
+};
+
 // `slot` is where Mission Control puts the window: { scale, dx, dy }.
-const Window = ({ app, slot, onSnapPreview }) => {
+const Window = ({ app, system, slot, onSnapPreview }) => {
     const { id, title } = app;
     const win = useWindowStore((s) => s.windows[id]);
     const active = useWindowStore((s) => frontWindow(s.windows) === id);
@@ -47,7 +90,7 @@ const Window = ({ app, slot, onSnapPreview }) => {
     const View = views[id];
 
     const view = workArea();
-    const rect = win.maximized ? fullArea() : (live ?? win.rect);
+    const rect = win.maximized ? workArea() : (live ?? win.rect);
 
     // Fly out of, and back into, the app's dock icon.
     const fly = (reverse) => {
@@ -85,7 +128,7 @@ const Window = ({ app, slot, onSnapPreview }) => {
     const pick = () => { focusWindow(id); hideOverlay(); };
 
     const begin = (dir) => (e) => {
-        if (e.button !== 0 || e.target.closest('button')) return;
+        if (e.button !== 0 || e.target.closest('button, .menu')) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         drag.current = { dir, x: e.clientX, y: e.clientY, rect };
     };
@@ -104,7 +147,7 @@ const Window = ({ app, slot, onSnapPreview }) => {
         if (start.dir) { setLive(resize(start.rect, start.dir, dx, dy)); return; }
         setLive({
             ...start.rect,
-            x: Math.max(80 - start.rect.w, Math.min(view.w - 80, start.rect.x + dx)),
+            x: Math.max(view.x + 80 - start.rect.w, Math.min(view.x + view.w - 80, start.rect.x + dx)),
             y: Math.max(view.y, Math.min(view.y + view.h - 40, start.rect.y + dy)),
         });
         onSnapPreview(snapZone(e.clientX, e.clientY));
@@ -135,14 +178,13 @@ const Window = ({ app, slot, onSnapPreview }) => {
             style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z, transform: slot && `translate(${slot.dx}px, ${slot.dy}px) scale(${slot.scale})` }}
             onPointerDownCapture={() => { if (!slot) focusWindow(id); }}
         >
-            <header className="titlebar" inert={!!slot} {...handlers(null)} onDoubleClick={(e) => { if (!e.target.closest('button')) toggleMaximize(id); }}>
-                <div className="lights">
-                    <button type="button" className="light-close" onClick={() => closeWindow(id)} aria-label={`Close ${title}`}><X /></button>
-                    <button type="button" className="light-min" onClick={minimize} aria-label={`Minimise ${title}`}><Minus /></button>
-                    <button type="button" className="light-max" onClick={() => toggleMaximize(id)} aria-label={win.maximized ? `Restore ${title}` : `Maximise ${title}`}><Plus /></button>
-                </div>
+            <header className="titlebar" inert={!!slot} {...handlers(null)} onDoubleClick={(e) => { if (!e.target.closest('button, .menu')) toggleMaximize(id); }}>
+                {system.id === 'windows' && <AppIcon id={id} className="titlebar-icon" />}
                 <h2>{title}</h2>
+                {system.id === 'linux' && <OwnMenus id={id} joined />}
+                <Buttons title={title} maximized={win.maximized} {...FRAMES[system.id]} onClose={() => closeWindow(id)} onMinimize={minimize} onMaximize={() => toggleMaximize(id)} />
             </header>
+            {system.id === 'windows' && <OwnMenus id={id} />}
             <div className="window-body" inert={!!slot}>
                 <Suspense fallback={null}><View /></Suspense>
             </div>

@@ -1,15 +1,19 @@
+import SystemPicker from './SystemPicker';
+import WallpaperPicker from './WallpaperPicker';
 import usePrefs from '#store/prefs';
-import useWindowStore from '#store/window';
-import { MATS } from '#constants';
-import { useReducedMotion } from '#lib/useMedia';
+import { detected, SYSTEMS } from '#lib/systems';
+import useSystem from '#lib/useSystem';
 
 const SettingsPanel = () => {
-    const { theme, setTheme, mat, setMat, running, motionAllowed, setRunning } = usePrefs();
-    const openWindow = useWindowStore((s) => s.openWindow);
-    const still = useReducedMotion();
-
+    const { theme, setTheme } = usePrefs();
+    const system = useSystem();
     return (
         <div className="settings">
+            <fieldset>
+                <legend>System</legend>
+                <SystemPicker />
+                <p className="hint">Your device uses {SYSTEMS[detected(system.phone)].title}.</p>
+            </fieldset>
             <fieldset>
                 <legend>Appearance</legend>
                 <div className="segmented">
@@ -23,24 +27,7 @@ const SettingsPanel = () => {
             </fieldset>
             <fieldset>
                 <legend>Wallpaper</legend>
-                <div className="swatches">
-                    {MATS.map(({ id, title, light, scene }) => (
-                        <label key={id}>
-                            <input type="radio" name="mat" value={id} checked={mat === id} onChange={() => setMat(id)} />
-                            <span className="swatch" data-scene={scene} style={{ '--swatch': light }} />
-                            <span>{title.replace(' mat', '')}</span>
-                        </label>
-                    ))}
-                </div>
-            </fieldset>
-            <fieldset>
-                <legend>Robot</legend>
-                <label className="switch">
-                    <span>Follow the line</span>
-                    <input type="checkbox" role="switch" checked={running && (!still || motionAllowed)} onChange={(e) => setRunning(e.target.checked)} />
-                </label>
-                {still && <p className="hint">It starts off because your device asks for reduced motion.</p>}
-                <button type="button" className="button" onClick={() => openWindow('robot')}>Open the Robot lab</button>
+                <WallpaperPicker name="settings-wallpaper" />
             </fieldset>
         </div>
     );

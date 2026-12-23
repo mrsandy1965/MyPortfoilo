@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import useContentStore from '#store/content';
-import { profile } from '#data/profile';
+import { moreLinks, profile } from '#data/profile';
 import { safeHref } from '#lib/text';
 
 const addressOf = (socials) => {
@@ -39,7 +39,7 @@ const Contact = () => {
                 <button type="submit" className="button button-main">Continue in your email app</button>
             </form>
             <ul className="links">
-                {socials.filter(({ link }) => !link?.startsWith('mailto:')).map(({ id, text, link }) => (
+                {[...socials, ...moreLinks].filter(({ link }) => !link?.startsWith('mailto:')).map(({ id, text, link }) => (
                     <li key={id}><a href={safeHref(link)} target="_blank" rel="noopener noreferrer">{text}<ArrowUpRight aria-hidden="true" /></a></li>
                 ))}
             </ul>

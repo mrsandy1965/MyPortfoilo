@@ -27,7 +27,7 @@ const Layers = ({ project, projects, onPick }) => (
 );
 
 const ProjectDetail = ({ item, projects, onPick }) => {
-    const { project, title, subtitle, slug, live, code, note, image } = item;
+    const { project, title, subtitle, slug, live, code, note, image, framed, date } = item;
     const openWindow = useWindowStore((s) => s.openWindow);
     const ref = useRef(null);
     useEffect(() => { ref.current?.scrollTo(0, 0); }, [slug]);
@@ -36,9 +36,9 @@ const ProjectDetail = ({ item, projects, onPick }) => {
         <article className="project" ref={ref}>
             <button type="button" className="back" onClick={() => onPick(null)}><ChevronLeft aria-hidden="true" />All projects</button>
             <h3>{title}</h3>
-            {subtitle && <p className="lede">{subtitle}</p>}
+            {(subtitle || date) && <p className="lede">{[subtitle, date].filter(Boolean).join(', ')}</p>}
             <div className="actions">
-                {live && <button type="button" className="button button-main" onClick={() => openWindow('browser', slug)}>Try it here</button>}
+                {live && framed && <button type="button" className="button button-main" onClick={() => openWindow('browser', slug)}>Try it here</button>}
                 {live && <a className="button" href={live} target="_blank" rel="noopener noreferrer">Open in a new tab<ArrowUpRight aria-hidden="true" /></a>}
                 {code && <a className="button" href={code} target="_blank" rel="noopener noreferrer">View the code<ArrowUpRight aria-hidden="true" /></a>}
             </div>

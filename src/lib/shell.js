@@ -2,32 +2,34 @@ import { techOf } from './stack.js';
 import { slugify, splitProjectName } from './text.js';
 
 // The terminal's commands. `run` is pure apart from the actions passed in through `ctx`:
-// ctx = { content, profile, experience, education, apps, openApp, closeApp, prefs }
+// ctx = { content, profile, history, apps, openApp, closeApp, prefs, wallpapers, systems, startSystem }
 // It returns lines: strings, or { text, href } / { text, app, param } for links, { text, tone },
 // or { name, text } for a two-column list.
 
 const HELP = [
     ['projects', 'list projects'],
     ['about', 'who I am'],
-    ['experience', 'where I have worked and led'],
+    ['experience', 'where I work and have worked'],
     ['education', 'what I study'],
+    ['certificates', 'what I have completed'],
+    ['activities', 'teams and clubs I have led'],
     ['skills', 'what I work with'],
     ['contact', 'ways to reach me'],
     ['resume', 'open my résumé'],
     ['ls, cd, cat', 'look around the files'],
     ['open <name>', 'open an app or project'],
     ['close <app>', 'close an app'],
-    ['robot <go|stop|faster|slower|reset>', 'drive the robot'],
-    ['robot tune <kp> <kd>', 'change its steering, e.g. robot tune 14 0'],
-    ['robot lab', 'see what it senses'],
+    ['system <name>', 'look like another system'],
     ['theme <light|dark|system>', 'change the appearance'],
-    ['wallpaper <hills|green|blue|graphite|pink>', 'change the desktop picture'],
+    ['wallpaper <name>', 'change the desktop picture'],
     ['history, clear', 'previous commands, empty screen'],
 ];
 
-const entryLines = ({ title, place, dates, note }) => [{ text: title, tone: 'strong' }, `${place}, ${dates}`, ...(note ? [note] : [])];
+const entryLines = ({ title, place, dates, note, link }) => [
+    { text: title, tone: 'strong' }, `${place}, ${dates}`, ...(note ?? []), ...(link ? [{ text: link.text, href: link.href }] : []),
+];
 
-export const buildFiles = ({ content, profile, experience = [], education }) => {
+export const buildFiles = ({ content, profile, history = [] }) => {
     const projects = Object.fromEntries((content.projects ?? []).map((project) => {
         const { title, subtitle } = splitProjectName(project.name);
         const files = {
@@ -44,8 +46,7 @@ export const buildFiles = ({ content, profile, experience = [], education }) => 
     return {
         projects,
         'about.md': [{ text: profile.name, tone: 'strong' }, ...(content.about?.bio ?? [])],
-        'experience.txt': experience.flatMap(entryLines),
-        'education.txt': education ? entryLines(education) : [],
+        ...Object.fromEntries(history.map(({ id, entries }) => [`${id}.txt`, entries.flatMap(entryLines)])),
         'skills.txt': (content.techStack ?? []).map(({ category, items }) => `${category}: ${items.join(', ')}`),
         'contact.txt': (content.socials ?? []).map(({ text, link }) => ({ text: `${text}: ${link.replace(/^mailto:|\?.*$/g, '')}`, href: link })),
         'resume.pdf': [{ text: 'Open my résumé', app: 'resume' }],
@@ -77,6 +78,8 @@ const COMMANDS = {
     about: ({ files }) => ({ out: files['about.md'] }),
     experience: ({ files }) => ({ out: files['experience.txt'] }),
     education: ({ files }) => ({ out: files['education.txt'] }),
+    certificates: ({ files }) => ({ out: files['certificates.txt'] }),
+    activities: ({ files }) => ({ out: files['activities.txt'] }),
     skills: ({ files }) => ({ out: files['skills.txt'] }),
     contact: ({ files }) => ({ out: files['contact.txt'] }),
     resume: ({ ctx }) => { ctx.openApp('resume'); return { out: ['Opening résumé'] }; },
@@ -132,28 +135,16 @@ const COMMANDS = {
         return { out: [`Appearance set to ${args[0]}`] };
     },
     wallpaper: ({ args, ctx }) => {
-        if (!['hills', 'green', 'blue', 'graphite', 'pink'].includes(args[0])) return { out: ['Usage: wallpaper <hills|green|blue|graphite|pink>'] };
-        ctx.prefs.setMat(args[0]);
+        const names = ctx.wallpapers.map(({ id }) => id);
+        if (!names.includes(args[0])) return { out: [`Usage: wallpaper <${names.join('|')}>`] };
+        ctx.prefs.setWallpaper(args[0]);
         return { out: [`Wallpaper set to ${args[0]}`] };
     },
-    robot: ({ args, ctx }) => {
-        const { prefs } = ctx;
-        const actions = {
-            go: () => { prefs.setRunning(true); return 'Robot is running'; },
-            stop: () => { prefs.setRunning(false); return 'Robot stopped'; },
-            faster: () => { prefs.setSpeed(prefs.speed + 40); prefs.setRunning(true); return 'Speeding up'; },
-            slower: () => { prefs.setSpeed(prefs.speed - 40); return 'Slowing down'; },
-            lab: () => { ctx.openApp('robot'); return 'Opening Robot lab'; },
-            tune: () => {
-                const [kp, kd] = args.slice(1).map(Number);
-                if (!Number.isFinite(kp) || !Number.isFinite(kd)) return 'Usage: robot tune <kp from 0 to 20> <kd from 0 to 1>';
-                prefs.setTuning({ kp, kd });
-                return 'New steering is on the robot';
-            },
-            reset: () => { prefs.resetTrack(); return 'Original line is back'; },
-        };
-        const action = Object.hasOwn(actions, args[0] ?? '') && actions[args[0]];
-        return { out: [action ? action() : 'Usage: robot <go|stop|faster|slower|reset|tune|lab>'] };
+    system: ({ args, ctx }) => {
+        const names = ctx.systems.map(({ id }) => id);
+        if (!names.includes(args[0])) return { out: [`Usage: system <${names.join('|')}>`] };
+        ctx.startSystem(args[0]);
+        return { out: [`Starting ${args[0]}`] };
     },
 };
 
