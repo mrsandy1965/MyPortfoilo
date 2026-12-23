@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
+import { Minus, Plus, X } from 'lucide-react';
+import useUi from '#store/ui';
 import useWindowStore, { frontWindow, fullArea, workArea } from '#store/window';
 import { useReducedMotion } from '#lib/useMedia';
 import { views } from '#windows';
@@ -31,11 +32,13 @@ const resize = (rect, dir, dx, dy) => {
     return next;
 };
 
-const Window = ({ app, onSnapPreview }) => {
+// `slot` is where Mission Control puts the window: { scale, dx, dy }.
+const Window = ({ app, slot, onSnapPreview }) => {
     const { id, title } = app;
     const win = useWindowStore((s) => s.windows[id]);
     const active = useWindowStore((s) => frontWindow(s.windows) === id);
     const { closeWindow, minimizeWindow, toggleMaximize, focusWindow, setRect } = useWindowStore();
+    const hideOverlay = useUi((s) => s.hide);
     const still = useReducedMotion();
     const ref = useRef(null);
     const drag = useRef(null);
@@ -79,6 +82,7 @@ const Window = ({ app, onSnapPreview }) => {
     }, [id, opener]);
 
     const minimize = async () => { await fly(true); minimizeWindow(id); };
+    const pick = () => { focusWindow(id); hideOverlay(); };
 
     const begin = (dir) => (e) => {
         if (e.button !== 0 || e.target.closest('button')) return;
@@ -128,20 +132,25 @@ const Window = ({ app, onSnapPreview }) => {
             aria-label={title}
             tabIndex={-1}
             hidden={win.minimized}
-            style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z }}
-            onPointerDownCapture={() => focusWindow(id)}
+            style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z, transform: slot && `translate(${slot.dx}px, ${slot.dy}px) scale(${slot.scale})` }}
+            onPointerDownCapture={() => { if (!slot) focusWindow(id); }}
         >
-            <header className="titlebar" {...handlers(null)} onDoubleClick={(e) => { if (!e.target.closest('button')) toggleMaximize(id); }}>
-                <h2>{title}</h2>
-                <div className="controls">
-                    <button type="button" onClick={minimize} aria-label={`Minimise ${title}`}><Minus /></button>
-                    <button type="button" onClick={() => toggleMaximize(id)} aria-label={win.maximized ? `Restore ${title}` : `Maximise ${title}`}>{win.maximized ? <Minimize2 /> : <Maximize2 />}</button>
-                    <button type="button" className="control-close" onClick={() => closeWindow(id)} aria-label={`Close ${title}`}><X /></button>
+            <header className="titlebar" inert={!!slot} {...handlers(null)} onDoubleClick={(e) => { if (!e.target.closest('button')) toggleMaximize(id); }}>
+                <div className="lights">
+                    <button type="button" className="light-close" onClick={() => closeWindow(id)} aria-label={`Close ${title}`}><X /></button>
+                    <button type="button" className="light-min" onClick={minimize} aria-label={`Minimise ${title}`}><Minus /></button>
+                    <button type="button" className="light-max" onClick={() => toggleMaximize(id)} aria-label={win.maximized ? `Restore ${title}` : `Maximise ${title}`}><Plus /></button>
                 </div>
+                <h2>{title}</h2>
             </header>
-            <div className="window-body">
+            <div className="window-body" inert={!!slot}>
                 <Suspense fallback={null}><View /></Suspense>
             </div>
+            {slot && (
+                <button type="button" className="mission-pick" onClick={pick} aria-label={`Show ${title}`}>
+                    <span style={{ transform: `translateX(-50%) scale(${1 / slot.scale})` }}>{title}</span>
+                </button>
+            )}
             {!win.maximized && HANDLES.map((dir) => <div key={dir} className={`handle handle-${dir}`} {...handlers(dir)} />)}
         </section>
     );

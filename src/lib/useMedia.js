@@ -12,4 +12,8 @@ const useMedia = (query) => useSyncExternalStore(
 export const PHONE = '(max-width: 767px), (max-height: 480px) and (pointer: coarse)';
 export const useIsPhone = () => useMedia(PHONE);
 export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
+export const useIsDark = (theme) => {
+    const system = useMedia('(prefers-color-scheme: dark)');
+    return theme === 'dark' || (theme === 'system' && system);
+};
 export default useMedia;

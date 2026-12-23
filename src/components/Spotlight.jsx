@@ -4,7 +4,7 @@ import AppIcon from './AppIcon';
 import useContentStore from '#store/content';
 import usePrefs from '#store/prefs';
 import useWindowStore from '#store/window';
-import useDockApps from '#lib/useDockApps';
+import { useAllApps } from '#lib/useDockApps';
 import { buildIndex, search } from '#lib/search';
 import { education, experience } from '#data/profile';
 import { safeHref } from '#lib/text';
@@ -14,7 +14,7 @@ const Spotlight = ({ onClose }) => {
     const [query, setQuery] = useState('');
     const [picked, setPicked] = useState(0);
     const content = useContentStore();
-    const apps = useDockApps();
+    const apps = useAllApps();
     const openWindow = useWindowStore((s) => s.openWindow);
     const { setTheme, running, setRunning } = usePrefs();
 

@@ -7,7 +7,11 @@ const within = (value, min, max) => Math.max(min, Math.min(max, value));
 // Choices a visitor makes. Appearance stays on the visitor's own device; the robot starts fresh on each visit.
 const usePrefs = create(persist((set) => ({
     theme: 'system',
-    mat: 'green',
+    mat: 'hills',
+    widgets: true, // the live panels on the desktop
+    finderView: 'icons', // or 'list'
+    toured: false, // the notifications have been shown
+    silent: false, // notifications are switched off
     running: true,
     motionAllowed: false, // set when someone with reduced motion starts the robot on purpose
     speed: SPEED.normal,
@@ -18,6 +22,10 @@ const usePrefs = create(persist((set) => ({
 
     setTheme: (theme) => set({ theme }),
     setMat: (mat) => set({ mat }),
+    setWidgets: (widgets) => set({ widgets }),
+    setFinderView: (finderView) => set({ finderView }),
+    setToured: (toured) => set({ toured }),
+    setSilent: (silent) => set({ silent }),
     setRunning: (running) => set({ running, motionAllowed: running }),
     setSpeed: (speed) => set({ speed: within(speed, SPEED.min, SPEED.max) }),
     setTuning: (tuning) => set((state) => ({
@@ -32,9 +40,10 @@ const usePrefs = create(persist((set) => ({
     setObstacle: (obstacle) => set({ obstacle }),
 }), {
     name: 'portfolio-prefs',
-    version: 1,
-    migrate: ({ theme, mat } = {}) => ({ theme, mat }),
-    partialize: ({ theme, mat }) => ({ theme, mat }),
+    version: 2,
+    // Version 1 only knew the plain mats, and green was the one everybody started with.
+    migrate: ({ theme, mat } = {}) => ({ theme, mat: mat === 'green' ? 'hills' : mat }),
+    partialize: ({ theme, mat, widgets, finderView, toured, silent }) => ({ theme, mat, widgets, finderView, toured, silent }),
 }));
 
 export default usePrefs;

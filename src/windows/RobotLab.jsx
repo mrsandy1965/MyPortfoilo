@@ -3,15 +3,9 @@ import usePrefs from '#store/prefs';
 import useWindowStore from '#store/window';
 import { useReducedMotion } from '#lib/useMedia';
 import { live, spotAhead, useRun } from '#lib/live';
-import { FIRST_TRY, SPEED, TUNED } from '#lib/robot';
+import { DOING, FIRST_TRY, SPEED, TUNED } from '#lib/robot';
 import { TRACKS } from '#lib/tracks';
 
-const DOING = {
-    follow: 'Following the line',
-    search: 'Lost the line, looking around for it',
-    avoid: 'Going round the obstacle',
-    rejoin: 'Finding the line again',
-};
 const signed = (value) => `${value < 0 ? '−' : ''}${Math.abs(value).toFixed(2)}`;
 const seconds = (value) => (value === null ? 'None yet' : `${value.toFixed(1)} s`);
 

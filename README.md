@@ -1,6 +1,6 @@
 # Sandesh Lendve, portfolio
 
-A portfolio that works like a desktop. The desktop is a cutting mat with a line of tape on it, and a small line-following robot drives along the line. Projects and experience are stops along it. Draw a new line and the robot, and the stops, move to that one.
+A portfolio that works like a Mac desktop, with its own icons and wallpaper. A line of tape crosses the hills, and a small line-following robot drives along it. Projects and experience are stops on the way. Draw a new line and the robot, and the stops, move to that one.
 
 Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** API and **PostgreSQL** (Prisma and Neon) running as a Vercel Function.
 
@@ -8,13 +8,17 @@ Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** A
 
 ## What it does
 
-- Windows that drag, resize, snap to the edges, maximise and minimise into the dock
+- Windows with the usual three buttons that drag, resize, snap to the edges, maximise and minimise into the dock
+- A menu bar that changes with the app in front, a Control Centre, notifications that double as a tour, and widgets
+- Mission Control for every open window, and a grid of all apps
+- Projects in a Finder: folders or a list, tags for each technology, and Quick Look with the Space key
+- A browser window that opens the live projects inside the desktop
+- Apps to play with: NextFlow mini (a workflow canvas), Car Racer, Linear Regression and the Robot lab
+- Open source: merged pull requests, with the change itself. Activity Monitor: skills, and the projects that use them
 - A separate phone layout: a home screen with full-screen apps, where the back button works
-- Robot lab: live sensor readings, steering (Kp, Kd) and speed controls, lap times, practice lines and an obstacle to go round
-- Projects that show how each one is put together, with every technology linked to the projects that use it
-- About, Résumé, Photos, Terminal and Contact. The Reading list opens from search or the Terminal
-- Search with ⌘K or Ctrl+K
-- Light and dark appearance, four mat colours in Settings
+- About, Résumé, Photos, Terminal, Contact and a Reading list
+- Search with ⌘K or Ctrl+K. Alt with L, ↑, W or M opens all apps, opens Mission Control, closes a window or minimises it
+- Light and dark appearance, five wallpapers
 - A link for every view, such as `/#/projects/engagecart`
 - Admin for editing all content: open `/#/admin`, or type `admin` in the Terminal
 - Saved content shows at once, then refreshes from the database
@@ -25,15 +29,15 @@ Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** A
 api/, server/      Express API and the Vercel Function that runs it
 prisma/            Database schema
 scripts/           Seed, build-time content snapshot, sharing tags and the no-JavaScript page
-src/components/    Desktop, phone home screen, windows, dock, mat, search
+src/components/    Desktop, phone home screen, windows, dock, menus, widgets, search
 src/windows/       One file per app
-src/lib/           Robot, stops along the line, terminal, search, routing and text helpers
+src/lib/           Robot, workflow engine, game and regression rules, menus, search, routing and text helpers
 src/store/         Content, open windows and visitor settings
-src/data/          Facts from the résumé (experience and education)
+src/data/          Facts from the résumé, and merged pull requests
 tests/             Unit and API tests
 ```
 
-Projects, skills, photos, links and the bio are edited in Admin. Experience, education and the introduction are in `src/data/profile.js`.
+Projects, skills, photos, links and the bio are edited in Admin. Experience, education and the introduction are in `src/data/profile.js`. Merged pull requests are in `src/data/contributions.js`, and notes about each live site (such as one that is down) in `src/lib/sites.js`.
 
 ---
 

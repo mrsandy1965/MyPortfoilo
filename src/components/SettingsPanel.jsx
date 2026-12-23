@@ -22,13 +22,13 @@ const SettingsPanel = () => {
                 </div>
             </fieldset>
             <fieldset>
-                <legend>Mat</legend>
+                <legend>Wallpaper</legend>
                 <div className="swatches">
-                    {MATS.map(({ id, title, light }) => (
+                    {MATS.map(({ id, title, light, scene }) => (
                         <label key={id}>
                             <input type="radio" name="mat" value={id} checked={mat === id} onChange={() => setMat(id)} />
-                            <span className="swatch" style={{ background: light }} />
-                            <span>{title}</span>
+                            <span className="swatch" data-scene={scene} style={{ '--swatch': light }} />
+                            <span>{title.replace(' mat', '')}</span>
                         </label>
                     ))}
                 </div>

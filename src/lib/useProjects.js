@@ -1,0 +1,11 @@
+import { useMemo } from 'react';
+import useContentStore from '#store/content';
+import { describeProject } from './sites';
+
+// The projects with their title, address and what can be opened from here.
+const useProjects = () => {
+    const projects = useContentStore((s) => s.projects);
+    return useMemo(() => projects.map(describeProject), [projects]);
+};
+
+export default useProjects;

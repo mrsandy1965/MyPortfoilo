@@ -21,7 +21,7 @@ const HELP = [
     ['robot tune <kp> <kd>', 'change its steering, e.g. robot tune 14 0'],
     ['robot lab', 'see what it senses'],
     ['theme <light|dark|system>', 'change the appearance'],
-    ['mat <green|blue|graphite|pink>', 'change the desktop mat'],
+    ['wallpaper <hills|green|blue|graphite|pink>', 'change the desktop picture'],
     ['history, clear', 'previous commands, empty screen'],
 ];
 
@@ -131,10 +131,10 @@ const COMMANDS = {
         ctx.prefs.setTheme(args[0]);
         return { out: [`Appearance set to ${args[0]}`] };
     },
-    mat: ({ args, ctx }) => {
-        if (!['green', 'blue', 'graphite', 'pink'].includes(args[0])) return { out: ['Usage: mat <green|blue|graphite|pink>'] };
+    wallpaper: ({ args, ctx }) => {
+        if (!['hills', 'green', 'blue', 'graphite', 'pink'].includes(args[0])) return { out: ['Usage: wallpaper <hills|green|blue|graphite|pink>'] };
         ctx.prefs.setMat(args[0]);
-        return { out: [`Mat set to ${args[0]}`] };
+        return { out: [`Wallpaper set to ${args[0]}`] };
     },
     robot: ({ args, ctx }) => {
         const { prefs } = ctx;

@@ -6,7 +6,7 @@ import { sized } from '#lib/image';
 
 const CARD = { w: 270, h: 256 };
 const PLAIN_CARD = { w: 270, h: 180 };
-const BLOCKS = '.intro h1 span, .intro p, .intro button, .dock, .desktop > .mat-note';
+const BLOCKS = '.intro h1 span, .intro p, .intro button, .dock, .desk-icons, .widgets';
 
 // Where the text itself is, not the box around it.
 const boxOf = (node) => {
@@ -37,7 +37,7 @@ const Card = ({ station, at, index, samples, area, ...events }) => {
     );
 };
 
-// The names along the line. The one the robot is passing, or the visitor is pointing at, shows a card.
+// The names along the line. The one the robot is passing lights up; pointing at one shows a card.
 const Stations = ({ stations, stops, samples, area, quiet }) => {
     const openWindow = useWindowStore((s) => s.openWindow);
     const passing = useRun((s) => s.station);
@@ -61,7 +61,7 @@ const Stations = ({ stations, stops, samples, area, quiet }) => {
     useEffect(() => () => clearTimeout(timer.current), []);
 
     const shown = picked ?? (quiet ? null : passing);
-    const at = shown !== null && samples[stops[shown]];
+    const at = picked !== null && samples[stops[picked]];
 
     return (
         <>
@@ -82,8 +82,8 @@ const Stations = ({ stations, stops, samples, area, quiet }) => {
                 ))}
             </ul>
             {at && (
-                <Card key={stations[shown].id} station={stations[shown]} at={at} index={stops[shown]} samples={samples} area={area}
-                    onClick={() => openWindow(...stations[shown].open)} onPointerEnter={() => pick(shown)} onPointerLeave={release} />
+                <Card key={stations[picked].id} station={stations[picked]} at={at} index={stops[picked]} samples={samples} area={area}
+                    onClick={() => openWindow(...stations[picked].open)} onPointerEnter={() => pick(picked)} onPointerLeave={release} />
             )}
         </>
     );

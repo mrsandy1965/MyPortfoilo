@@ -32,3 +32,16 @@ export const layersOf = (project) => {
 
 export const projectsWith = (projects, name) =>
     projects.filter((project) => techOf(project).some((tech) => techKey(tech) === techKey(name)));
+
+export const LAYER_NAMES = Object.fromEntries([...LAYERS.map(({ id, title }) => [id, title]), ['other', 'Other']]);
+export const layerOf = (name) => LAYER_OF.get(techKey(name)) ?? 'other';
+
+// Every technology in these projects once, the most used first.
+export const techIn = (projects) => {
+    const seen = new Map();
+    projects.flatMap(techOf).forEach((name) => { if (!seen.has(techKey(name))) seen.set(techKey(name), name); });
+    return [...seen.values()]
+        .map((name) => ({ name, count: projectsWith(projects, name).length }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+        .map(({ name }) => name);
+};

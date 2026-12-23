@@ -16,7 +16,7 @@
   --ink: #15211e;
   --muted: #55635d;
   --accent: #1f4fd8;
-  --glass: rgb(251 252 251 / 0.86);
+  --glass: rgb(246 249 247 / 0.72);
   --shadow: 0 1px 2px rgb(8 24 19 / 0.2), 0 22px 50px -12px rgb(8 24 19 / 0.5);
 
   --bar: 36px;
@@ -31,7 +31,7 @@
   --ink: #edf2ef;
   --muted: #a5b3ad;
   --accent: #9ab6ff;
-  --glass: rgb(24 33 30 / 0.86);
+  --glass: rgb(24 33 30 / 0.7);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 22px 50px -12px rgb(0 0 0 / 0.75);
   color-scheme: dark;
 }
@@ -234,16 +234,6 @@
   letter-spacing: -0.035em;
 }
 
-/* A line drawn under the text is cut away around the letters. */
-.intro h1,
-.intro p,
-.stops button:not([data-shown="true"], :hover),
-.mat-note {
-  --o: var(--mat);
-  text-shadow: 3px 0 var(--o), -3px 0 var(--o), 0 3px var(--o), 0 -3px var(--o),
-    2px 2px var(--o), -2px 2px var(--o), 2px -2px var(--o), -2px -2px var(--o);
-}
-
 .intro p {
   text-wrap: pretty;
 }
@@ -345,65 +335,6 @@
   background: var(--line);
 }
 
-/* ---- Menu bar ---- */
-
-.menubar {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 100000;
-  height: var(--bar);
-  display: flex;
-  justify-content: space-between;
-  padding: 0 14px;
-  background: var(--glass);
-  backdrop-filter: blur(20px);
-  font-size: 14px;
-  user-select: none;
-}
-
-.menubar nav,
-.menubar-tools {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.menubar button {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 6px;
-}
-
-.menubar button:hover,
-.menubar button[aria-expanded="true"] {
-  background: rgb(127 145 137 / 0.25);
-}
-
-.menubar-name {
-  font-weight: 720;
-}
-
-.menubar svg {
-  width: 16px;
-  height: 16px;
-}
-
-.menubar time {
-  padding-left: 8px;
-  font-variant-numeric: tabular-nums;
-}
-
-.popover {
-  position: absolute;
-  top: calc(var(--bar) + 8px);
-  right: 10px;
-  width: 320px;
-  padding: 18px;
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
 /* ---- Desktop ---- */
 
 .desktop .intro {
@@ -429,14 +360,6 @@
 
 .desktop .intro-actions {
   margin-top: clamp(14px, 2.6vh, 26px);
-}
-
-.desktop > .mat-note {
-  position: absolute;
-  left: clamp(28px, 4vw, 72px);
-  bottom: 26px;
-  max-width: calc(50vw - 300px);
-  text-wrap: balance;
 }
 
 .snap {
@@ -571,35 +494,6 @@
 
 .window[data-active="false"] .titlebar h2 {
   color: var(--muted);
-}
-
-.controls {
-  display: flex;
-  gap: 2px;
-}
-
-.controls button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 28px;
-  border-radius: 7px;
-  color: var(--muted);
-}
-
-.controls button:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-.controls .control-close:hover {
-  background: #c93a22;
-  color: #fff;
-}
-
-.controls svg {
-  width: 15px;
-  height: 15px;
 }
 
 .window-body {
@@ -1567,6 +1461,7 @@ button.skill:hover {
 .swatch {
   display: block;
   height: 40px;
+  background: var(--swatch);
   margin-bottom: 4px;
   border-radius: 8px;
 }

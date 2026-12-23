@@ -1,9 +1,8 @@
-// The lines a visitor can pick, as fractions of the free area. The first one is on the mat on arrival.
+// The lines a visitor can pick, as fractions of the free area. The first one is on the desktop on arrival.
 const DESK = [
-    [0.07, 0.70], [0.17, 0.62], [0.27, 0.72], [0.36, 0.83], [0.47, 0.78], [0.50, 0.64],
-    [0.60, 0.56], [0.69, 0.66], [0.79, 0.74], [0.85, 0.60], [0.77, 0.47], [0.70, 0.36],
-    [0.76, 0.22], [0.70, 0.10], [0.62, 0.17], [0.61, 0.34], [0.54, 0.50], [0.40, 0.56],
-    [0.36, 0.69], [0.26, 0.82], [0.13, 0.84],
+    [0.02, 0.62], [0.08, 0.30], [0.19, 0.20], [0.30, 0.42], [0.41, 0.62], [0.51, 0.42],
+    [0.57, 0.14], [0.68, 0.04], [0.79, 0.24], [0.89, 0.08], [0.99, 0.28], [0.97, 0.64],
+    [0.86, 0.80], [0.74, 0.62], [0.64, 0.76], [0.52, 0.88], [0.36, 0.90], [0.22, 0.76], [0.09, 0.92],
 ];
 const PHONE = [
     [0.08, 0.45], [0.18, 0.08], [0.36, 0.12], [0.52, 0.42], [0.68, 0.62], [0.78, 0.42],
@@ -28,10 +27,7 @@ export const TRACKS = [
     { id: 'corners', title: 'Sharp corners' },
 ];
 
-export const buildTrack = (id, area, phone) => {
+export const buildTrack = (id, box, phone) => {
     const shape = { eight, corners }[id] ?? (phone ? PHONE : DESK);
-    // The practice lines keep clear of the name on a desktop; on a phone the area is already clear.
-    const box = phone || id === 'original' ? area
-        : { x: area.x + area.w * 0.06, y: area.y + area.h * 0.52, w: area.w * 0.8, h: area.h * 0.3 };
     return shape.map(([x, y]) => ({ x: box.x + x * box.w, y: box.y + y * box.h }));
 };

@@ -3,13 +3,16 @@ import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import AppIcon from './AppIcon';
 import Intro from './Intro';
 import Mat from './Mat';
-import useDockApps from '#lib/useDockApps';
 import useStations from '#lib/useStations';
 import { useRun } from '#lib/live';
 import usePrefs from '#store/prefs';
+import useUi from '#store/ui';
 import useWindowStore, { frontWindow } from '#store/window';
 import { apps } from '#constants';
 import { views } from '#windows';
+
+// The first screen has room for these; the rest are under "All apps".
+const HOME = ['projects', 'about', 'resume', 'contact', 'robot', 'flow', 'racer'];
 
 const Screen = ({ app }) => {
     const closeAll = useWindowStore((s) => s.closeAll);
@@ -40,13 +43,13 @@ const LabSheet = ({ top }) => {
     );
 };
 
-const PhoneHome = ({ onSearch }) => {
+const PhoneHome = () => {
     const front = useWindowStore((s) => frontWindow(s.windows));
     const openWindow = useWindowStore((s) => s.openWindow);
     const { track, resetTrack } = usePrefs();
     const stations = useStations();
     const passing = useRun((s) => stations[s.station]);
-    const dockApps = useDockApps();
+    const show = useUi((s) => s.show);
     const playground = useRef(null);
     const [area, setArea] = useState(null);
 
@@ -63,7 +66,7 @@ const PhoneHome = ({ onSearch }) => {
         return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
     }, []);
 
-    const home = [...dockApps, apps.find((app) => app.id === 'settings')];
+    const home = HOME.map((id) => apps.find((app) => app.id === id));
     const app = apps.find((a) => a.id === front);
     const lab = front === 'robot'; // shares the screen with the mat, so the robot stays in view
     const screen = lab ? null : app;
@@ -88,8 +91,9 @@ const PhoneHome = ({ onSearch }) => {
                             <span>{title}</span>
                         </button>
                     ))}
+                    <button type="button" onClick={() => show('launchpad')}><AppIcon id="launchpad" /><span>All apps</span></button>
                 </nav>
-                <button type="button" className="phone-search" onClick={onSearch}><Search aria-hidden="true" />Search</button>
+                <button type="button" className="phone-search" onClick={() => show('search')}><Search aria-hidden="true" />Search</button>
             </main>
             {lab && <LabSheet top={area ? area.y + area.h + 40 : 0} />}
             {screen && <Screen key={screen.id} app={screen} />}

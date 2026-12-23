@@ -7,6 +7,14 @@ export const FIRST_TRY = { kp: 14, kd: 0 };
 export const SPEED = { min: 40, max: 240, normal: 120 };
 export const OBSTACLE_RADIUS = 15;
 
+// What each mode is called on screen.
+export const DOING = {
+    follow: 'Following the line',
+    search: 'Lost the line, looking around for it',
+    avoid: 'Going round the obstacle',
+    rejoin: 'Finding the line again',
+};
+
 const SENSOR_REACH = 21; // from the wheel axle to the sensor bar
 export const SENSOR_OFFSETS = [-14, -7, 0, 7, 14];
 const SEES_LINE = 0.25;

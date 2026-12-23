@@ -1,11 +1,11 @@
 import useWindowStore from '#store/window';
 import { profile } from '#data/profile';
 
-const Intro = () => {
+const Intro = ({ innerRef }) => {
     const openWindow = useWindowStore((s) => s.openWindow);
     const [first, last] = profile.name.split(' ');
     return (
-        <div className="intro">
+        <div className="intro" ref={innerRef}>
             <h1><span>{first}</span> <span>{last}</span></h1>
             <p>{profile.intro}</p>
             <div className="intro-actions">

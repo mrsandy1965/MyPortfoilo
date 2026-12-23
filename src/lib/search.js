@@ -16,7 +16,7 @@ export const buildIndex = ({ content, apps, actions, history = [] }) => {
         }),
         ...apps.filter((a) => a.id !== 'admin').map((a) => ({
             key: `app-${a.id}`, title: a.title, kind: 'App', icon: a.id,
-            words: { resume: 'resume cv pdf', about: 'bio education experience', contact: 'email message hire', photos: 'gallery pictures', robot: 'robotics line follower simulation pid controller sensors tune' }[a.id] ?? '',
+            words: { resume: 'resume cv pdf', about: 'bio education experience', contact: 'email message hire', photos: 'gallery pictures', browser: 'safari live sites demo', flow: 'nextflow workflow builder canvas ai automation', racer: 'game play react native', regression: 'statistics gradient descent python streamlit', opensource: 'github pull requests mongoose axios merged', activity: 'skills technologies processes', robot: 'robotics line follower simulation pid controller sensors tune' }[a.id] ?? '',
             open: [a.id, null],
         })),
         ...history.map((entry) => ({

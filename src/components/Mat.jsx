@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Robot from './Robot';
 import Stations from './Stations';
+import Wallpaper from './Wallpaper';
 import usePrefs from '#store/prefs';
 import useWindowStore from '#store/window';
 import { live, recordOffset, useRun } from '#lib/live';
 import { useIsPhone, useReducedMotion } from '#lib/useMedia';
+import { MATS } from '#constants';
 import { buildTrack } from '#lib/tracks';
 import {
     OBSTACLE_RADIUS, TAPE_WIDTH, createRobot, isLoop, lineLength, nearestStart, needsRescue, smoothPath, startOfLine, stepRobot, thinPoints,
@@ -87,12 +89,12 @@ const clampTo = (area) => ({ x, y }) => ({
     y: Math.max(area.y + MARGIN, Math.min(area.y + area.h - MARGIN, y)),
 });
 
-// The desktop surface: a cutting mat with a tape line, and a robot that follows whatever line is on it.
+// The desktop picture: a tape line, and a robot that follows whatever line is on it.
 // `area` is where the line may go, `trackArea` the part of it that windows leave free.
 const Mat = ({ area, trackArea = area, covered, stations, quiet }) => {
     const phone = useIsPhone();
     const still = useReducedMotion();
-    const { running, motionAllowed, speed, tuning, track, obstacle, drawTrack, setObstacle } = usePrefs();
+    const { running, motionAllowed, mat, speed, tuning, track, obstacle, drawTrack, setObstacle } = usePrefs();
     const openWindow = useWindowStore((s) => s.openWindow);
     const { report, restart } = useRun();
     const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -207,7 +209,9 @@ const Mat = ({ area, trackArea = area, covered, stations, quiet }) => {
     return (
         <>
             <div className="mat" onPointerDown={startLine} onPointerMove={extendLine} onPointerUp={finishLine} onPointerCancel={cancelLine}>
+                {MATS.find(({ id }) => id === mat)?.scene && <Wallpaper />}
                 <svg width={size.w} height={size.h} aria-hidden="true">
+                    {path && !sketchPath && <path key={`edge-${path}`} className="tape-edge" d={path} pathLength="1" strokeWidth={TAPE_WIDTH + 5} />}
                     {path && !sketchPath && (
                         <path key={path} className="tape" d={path} pathLength="1" strokeWidth={TAPE_WIDTH} />
                     )}

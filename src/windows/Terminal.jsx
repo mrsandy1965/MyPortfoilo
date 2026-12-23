@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import useContentStore from '#store/content';
 import usePrefs from '#store/prefs';
-import useWindowStore from '#store/window';
+import { useCommand } from '#store/ui';
+import useWindowStore, { frontWindow } from '#store/window';
 import { apps } from '#constants';
 import { education, experience, profile } from '#data/profile';
 import { complete, run } from '#lib/shell';
@@ -30,12 +31,11 @@ const Terminal = () => {
     const field = useRef(null);
     const ctx = { content, profile, experience, education, apps, prefs, openApp: openWindow, closeApp: closeWindow };
 
-    useEffect(() => { field.current?.focus({ preventScroll: true }); }, []);
+    // It may finish loading after the visitor has moved on to another window.
+    useEffect(() => { if (frontWindow(useWindowStore.getState().windows) === 'terminal') field.current?.focus({ preventScroll: true }); }, []);
     useEffect(() => { screen.current?.scrollTo(0, screen.current.scrollHeight); }, [log]);
 
-    const submit = (e) => {
-        e.preventDefault();
-        const line = input.trim();
+    const enter = (line) => {
         const nextHistory = line ? [...history, line] : history;
         const result = run(line, { ctx, cwd, history: nextHistory });
         setHistory(nextHistory);
@@ -44,6 +44,9 @@ const Terminal = () => {
         if (result.cwd) setCwd(result.cwd);
         setLog(result.clear ? [] : [...log, { prompt: prompt(cwd), line, out: result.out }]);
     };
+
+    const submit = (e) => { e.preventDefault(); enter(input.trim()); };
+    useCommand('terminal', { help: () => enter('help'), projects: () => enter('projects'), clear: () => setLog([]) });
 
     const onKeyDown = (e) => {
         if (e.key === 'Tab' && input) {

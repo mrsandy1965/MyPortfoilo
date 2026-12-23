@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import AppIcon from './AppIcon';
 import useDockApps from '#lib/useDockApps';
+import useUi from '#store/ui';
 import useWindowStore, { frontWindow } from '#store/window';
 import { apps } from '#constants';
 
@@ -10,6 +11,7 @@ const Dock = () => {
     const ref = useRef(null);
     const windows = useWindowStore((s) => s.windows);
     const { openWindow, focusWindow } = useWindowStore();
+    const toggle = useUi((s) => s.toggle);
     const pinned = useDockApps();
     const extra = apps.filter((app) => windows[app.id]?.open && !pinned.includes(app));
     const front = frontWindow(windows);
@@ -33,12 +35,19 @@ const Dock = () => {
 
     return (
         <nav className="dock" aria-label="Apps" ref={ref} onPointerMove={grow} onPointerLeave={settle}>
+            <button type="button" className="dock-item" onClick={() => toggle('launchpad')}>
+                <AppIcon id="launchpad" /><span className="dock-label">All apps</span>
+            </button>
             {[...pinned, ...extra].map(({ id, title }) => (
                 <button key={id} type="button" className="dock-item" data-dock={id} data-open={!!windows[id]?.open} onClick={() => press(id)}>
                     <AppIcon id={id} />
                     <span className="dock-label">{title}</span>
                 </button>
             ))}
+            <hr />
+            <button type="button" className="dock-item" disabled={!Object.values(windows).some((win) => win.open)} onClick={() => toggle('mission')}>
+                <AppIcon id="mission" /><span className="dock-label">Mission Control</span>
+            </button>
         </nav>
     );
 };

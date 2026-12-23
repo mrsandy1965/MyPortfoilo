@@ -29,7 +29,7 @@ export const placeWindow = ({ width, height, side }, openCount, view) => {
 
 const useWindowStore = create(immer((set) => ({
     windows: {}, // id -> { open, minimized, maximized, z, rect, param }
-    top: 1,
+    top: 2, // 1 is the shade behind the windows in Mission Control
 
     openWindow: (id, param) => set((state) => {
         const app = apps.find((a) => a.id === id);

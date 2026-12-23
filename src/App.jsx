@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { IconLight } from '#components/AppIcon';
 import Desktop from '#components/Desktop';
+import Launchpad from '#components/Launchpad';
 import PhoneHome from '#components/PhoneHome';
+import QuickLook from '#components/QuickLook';
 import Spotlight from '#components/Spotlight';
 import useContentStore from '#store/content';
 import usePrefs from '#store/prefs';
-import useMedia, { useIsPhone } from '#lib/useMedia';
+import useUi from '#store/ui';
+import { useIsDark, useIsPhone } from '#lib/useMedia';
 import useRoute from '#lib/useRoute';
 import { MATS } from '#constants';
 import { preloadViews } from '#windows';
@@ -12,10 +16,9 @@ import { preloadViews } from '#windows';
 const App = () => {
     const fetchContent = useContentStore((s) => s.fetchContent);
     const { theme, mat } = usePrefs();
-    const systemDark = useMedia('(prefers-color-scheme: dark)');
+    const dark = useIsDark(theme);
     const phone = useIsPhone();
-    const [searching, setSearching] = useState(false);
-    const openSearch = useCallback(() => setSearching(true), []);
+    const { overlay, look, hide, toggle } = useUi();
 
     useRoute(phone);
 
@@ -23,28 +26,31 @@ const App = () => {
     useEffect(() => { fetchContent(); preloadViews(); }, [fetchContent]);
 
     useEffect(() => {
-        const dark = theme === 'dark' || (theme === 'system' && systemDark);
         const colors = MATS.find((m) => m.id === mat) ?? MATS[0];
         const root = document.documentElement;
         root.dataset.theme = dark ? 'dark' : 'light';
+        root.dataset.scene = colors.scene ? colors.id : '';
         root.style.setProperty('--mat', dark ? colors.dark : colors.light);
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? colors.dark : colors.light);
-    }, [theme, mat, systemDark]);
+    }, [dark, mat]);
 
     useEffect(() => {
         const onKeyDown = (e) => {
             if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey)) return;
             e.preventDefault();
-            setSearching((open) => !open);
+            toggle('search');
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, []);
+    }, [toggle]);
 
     return (
         <>
-            {phone ? <PhoneHome onSearch={openSearch} /> : <Desktop onSearch={openSearch} />}
-            {searching && <Spotlight onClose={() => setSearching(false)} />}
+            <IconLight />
+            {phone ? <PhoneHome /> : <Desktop />}
+            {overlay === 'search' && <Spotlight onClose={hide} />}
+            {overlay === 'launchpad' && <Launchpad onClose={hide} />}
+            {look && <QuickLook />}
         </>
     );
 };

@@ -26,7 +26,7 @@ export const buildTags = () => {
     <meta property="og:image" content="${card}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="${escape(profile.name)} on a green cutting mat, with a small robot following a line of tape" />
+    <meta property="og:image:alt" content="${escape(profile.name)} above green hills, with a small robot following a line of tape" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`;
 };
