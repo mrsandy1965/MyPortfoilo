@@ -1,11 +1,9 @@
-import { WindowControls } from "#components";
-import WindowWrapper from "#hoc/WindowWrapper";
 import useContentStore from "#store/content";
 import { useState, useRef, useCallback } from "react";
 import {
     Trash2, Save, LogIn, Loader2, Image as ImageIcon,
     FolderPlus, Globe, Code2, LayoutDashboard, ChevronRight,
-    Upload, X, Star, ExternalLink, Pencil, Check, ArrowLeft, User
+    Upload, X, Star, ExternalLink, Pencil, ArrowLeft, User
 } from "lucide-react";
 import clsx from "clsx";
 
@@ -92,7 +90,7 @@ const Admin = () => {
     const {
         adminToken, adminError, adminLoading, verifyAdminToken,
         about, updateAbout,
-        techStack, blogPosts, gallery, socials, locations,
+        techStack, blogPosts, gallery, socials, projects,
         createProject, deleteProject, updateProject,
         createPhoto, deletePhoto, updatePhoto,
         createBlogPost, deleteBlogPost, updateBlogPost,
@@ -151,15 +149,14 @@ const Admin = () => {
         finally { setBusy(b => ({ ...b, [key]: false })); }
     }, [showToast]);
 
+    const confirmDelete = (key, name, fn) => {
+        if (window.confirm(`Delete "${name}"? This cannot be undone.`)) withBusy(key, fn);
+    };
+
     // ── Login ────────────────────────────────────────────────────────────────
     if (!adminToken) {
         return (
-            <div className="flex flex-col h-full bg-gray-50">
-                <div className="window-header">
-                    <WindowControls target="admin" />
-                    <h2 className="flex-1 text-center font-bold text-sm">System Admin</h2>
-                    <div className="w-[50px] pointer-events-none" />
-                </div>
+            <div className="admin flex flex-col h-full bg-gray-50">
                 <div className="flex flex-1 items-center justify-center p-8">
                     <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 w-full max-w-sm">
                         <div className="flex flex-col items-center mb-6">
@@ -181,36 +178,35 @@ const Admin = () => {
         );
     }
 
-    const projects = locations?.work?.children || [];
-
     // ── Project handlers ──────────────────────────────────────────────────────
     const startEditProject = (p) => {
         setEditingProject(p);
         setProjectForm({
             name: p.name,
-            description: Array.isArray(p.children?.[0]?.description) ? p.children[0].description.join('\n') : '',
-            link: p.children?.find(c => c.name === 'Website')?.href || '',
-            githubLink: p.children?.find(c => c.name === 'Github')?.href || '',
-            techStack: '',
-            imageUrl: p.children?.find(c => c.fileType === 'img')?.imageUrl || '',
+            description: (p.description || []).join('\n'),
+            link: p.link || '',
+            githubLink: p.githubLink || '',
+            techStack: (p.techStack || []).join(', '),
+            imageUrl: p.imageUrl || '',
         });
         setProjectImg(null);
-        setProjectPreview(p.children?.find(c => c.fileType === 'img')?.imageUrl || '');
+        setProjectPreview(p.imageUrl || '');
     };
 
     const cancelEditProject = () => { setEditingProject(null); setProjectForm({ name: '', description: '', link: '', githubLink: '', techStack: '', imageUrl: '' }); setProjectImg(null); setProjectPreview(''); };
 
     const handleProjectSubmit = async (e) => {
         e.preventDefault();
+        const techStackList = projectForm.techStack.split(',').map(t => t.trim()).filter(Boolean);
+        const description = projectForm.description.split('\n').map(t => t.trim()).filter(Boolean);
         if (editingProject) {
             await withBusy('project-save', async () => {
-                await updateProject(editingProject.dbId, { ...projectForm, imageUrl: projectPreview }, projectImg);
+                await updateProject(editingProject.id, { ...projectForm, icon: editingProject.icon, techStack: techStackList, description, imageUrl: projectPreview }, projectImg);
                 cancelEditProject();
             });
         } else {
             await withBusy('project-save', async () => {
-                const techArr = projectForm.techStack.split(',').map(t => t.trim()).filter(Boolean);
-                await createProject({ ...projectForm, techStack: techArr, description: projectForm.description ? [projectForm.description] : [] }, projectImg);
+                await createProject({ ...projectForm, techStack: techStackList, description }, projectImg);
                 setProjectForm({ name: '', description: '', link: '', githubLink: '', techStack: '', imageUrl: '' });
                 setProjectImg(null); setProjectPreview('');
             });
@@ -230,7 +226,7 @@ const Admin = () => {
         e.preventDefault();
         if (editingPhoto) {
             await withBusy('photo-save', async () => {
-                await updatePhoto(editingPhoto.id, { ...photoForm, img: photoPreview }, photoImg);
+                await updatePhoto(editingPhoto.id, { ...photoForm, date: editingPhoto.date, img: photoPreview }, photoImg);
                 cancelEditPhoto();
             });
         } else {
@@ -256,7 +252,7 @@ const Admin = () => {
         e.preventDefault();
         if (editingBlog) {
             await withBusy('blog-save', async () => {
-                await updateBlogPost(editingBlog.id, { ...blogForm, image: blogPreview }, blogImg);
+                await updateBlogPost(editingBlog.id, { ...blogForm, date: editingBlog.date, image: blogPreview }, blogImg);
                 cancelEditBlog();
             });
         } else {
@@ -317,7 +313,7 @@ const Admin = () => {
             <h3 className="flex items-center gap-2 text-base font-bold text-orange-600"><User className="w-5 h-5" /> Edit About Me</h3>
             <form onSubmit={handleAboutSubmit} className="space-y-4 bg-white border border-gray-100 rounded-2xl p-5">
                 <InputField label="Your Name *" required value={aboutForm.name} onChange={e => setAboutForm(a => ({ ...a, name: e.target.value }))} placeholder="e.g. Sandesh" />
-                <InputField label="Subtitle" value={aboutForm.subtitle} onChange={e => setAboutForm(a => ({ ...a, subtitle: e.target.value }))} placeholder="e.g. Meet the Developer Behind the Code" />
+                <InputField label="Subtitle" value={aboutForm.subtitle} onChange={e => setAboutForm(a => ({ ...a, subtitle: e.target.value }))} placeholder="e.g. Computer science student" />
                 <TextAreaField label="Bio (one paragraph per line)" rows={6} value={aboutForm.bio} onChange={e => setAboutForm(a => ({ ...a, bio: e.target.value }))} placeholder={`Hey there! 👋 I'm Sandesh...\nI love building cool stuff!`} />
 
                 <div className="flex flex-col gap-2">
@@ -357,7 +353,7 @@ const Admin = () => {
                         <Upload className="w-4 h-4" /> Add photo(s)
                         <input type="file" accept="image/*" multiple className="hidden" onChange={e => handleNewPhotos(e.target.files)} />
                     </label>
-                    <p className="text-xs text-gray-400">These appear in your About Me window on the desktop.</p>
+                    <p className="text-xs text-gray-400">These appear in your About Me window. The first one is used.</p>
                 </div>
 
                 <SubmitBtn loading={busy['about-save']} label="Save About Me" color="bg-orange-600 hover:bg-orange-700" />
@@ -404,12 +400,12 @@ const Admin = () => {
             </h3>
             <form onSubmit={handleProjectSubmit} className="space-y-3 bg-white border border-gray-100 rounded-2xl p-5">
                 <InputField label="Project Name *" required value={projectForm.name} onChange={e => setProjectForm(p => ({ ...p, name: e.target.value }))} placeholder="e.g. My Portfolio" />
-                <TextAreaField label="Description" rows={3} value={projectForm.description} onChange={e => setProjectForm(p => ({ ...p, description: e.target.value }))} placeholder="What does this project do?" />
+                <TextAreaField label="Description (one paragraph per line)" rows={5} value={projectForm.description} onChange={e => setProjectForm(p => ({ ...p, description: e.target.value }))} placeholder="What does this project do?" />
                 <div className="grid grid-cols-2 gap-3">
                     <InputField label="Live URL" type="url" value={projectForm.link} onChange={e => setProjectForm(p => ({ ...p, link: e.target.value }))} placeholder="https://..." />
                     <InputField label="GitHub URL" type="url" value={projectForm.githubLink} onChange={e => setProjectForm(p => ({ ...p, githubLink: e.target.value }))} placeholder="https://github.com/..." />
                 </div>
-                {!editingProject && <InputField label="Tech Stack (comma-separated)" value={projectForm.techStack} onChange={e => setProjectForm(p => ({ ...p, techStack: e.target.value }))} placeholder="React, Node.js, PostgreSQL" />}
+                <InputField label="Tech Stack (comma-separated)" value={projectForm.techStack} onChange={e => setProjectForm(p => ({ ...p, techStack: e.target.value }))} placeholder="React, Node.js, PostgreSQL" />
                 <ImageUploader label="Project Preview Image" onFile={f => { setProjectImg(f); setProjectPreview(URL.createObjectURL(f)); }} preview={projectPreview} onClear={() => { setProjectImg(null); setProjectPreview(''); }} />
                 <div className="flex gap-2">
                     <SubmitBtn loading={busy['project-save']} label={editingProject ? 'Save Changes' : 'Add Project'} />
@@ -428,10 +424,10 @@ const Admin = () => {
                                 <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center shrink-0"><FolderPlus className="w-4 h-4 text-indigo-500" /></div>
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-semibold text-gray-800 truncate">{p.name}</p>
-                                    <p className="text-xs text-gray-400">{p.children?.length || 0} files</p>
+                                    <p className="text-xs text-gray-400">{(p.techStack || []).join(', ') || 'No tech stack yet'}</p>
                                 </div>
                                 <EditBtn onClick={() => startEditProject(p)} />
-                                <DeleteBtn loading={busy[`del-proj-${p.dbId}`]} onClick={() => withBusy(`del-proj-${p.dbId}`, () => deleteProject(p.dbId))} />
+                                <DeleteBtn loading={busy[`del-proj-${p.id}`]} onClick={() => confirmDelete(`del-proj-${p.id}`, p.name, () => deleteProject(p.id))} />
                             </div>
                         ))}
                     </div>
@@ -475,7 +471,7 @@ const Admin = () => {
                                     <p className="text-white text-xs font-semibold text-center truncate w-full">{photo.title}</p>
                                     <div className="flex gap-1.5">
                                         <button onClick={() => startEditPhoto(photo)} className="p-1.5 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition"><Pencil className="w-3.5 h-3.5" /></button>
-                                        <button onClick={() => withBusy(`del-photo-${photo.id}`, () => deletePhoto(photo.id))} disabled={busy[`del-photo-${photo.id}`]} className="p-1.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition disabled:opacity-60">
+                                        <button onClick={() => confirmDelete(`del-photo-${photo.id}`, photo.title, () => deletePhoto(photo.id))} disabled={busy[`del-photo-${photo.id}`]} className="p-1.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition disabled:opacity-60">
                                             {busy[`del-photo-${photo.id}`] ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                                         </button>
                                     </div>
@@ -523,7 +519,7 @@ const Admin = () => {
                                 </div>
                                 <a href={post.link} target="_blank" rel="noreferrer" className="p-1.5 text-gray-400 hover:text-blue-500 transition shrink-0"><ExternalLink className="w-4 h-4" /></a>
                                 <EditBtn onClick={() => startEditBlog(post)} />
-                                <DeleteBtn loading={busy[`del-blog-${post.id}`]} onClick={() => withBusy(`del-blog-${post.id}`, () => deleteBlogPost(post.id))} />
+                                <DeleteBtn loading={busy[`del-blog-${post.id}`]} onClick={() => confirmDelete(`del-blog-${post.id}`, post.title, () => deleteBlogPost(post.id))} />
                             </div>
                         ))}
                     </div>
@@ -560,7 +556,7 @@ const Admin = () => {
                             {ts.items.map(item => (
                                 <span key={item} className="flex items-center gap-1 px-2.5 py-1 bg-green-50 text-green-700 text-xs font-medium rounded-full border border-green-100">
                                     {item}
-                                    <button type="button" onClick={() => withBusy(`del-tech-${ts.category}-${item}`, () => removeTechItem(ts.category, item))} disabled={busy[`del-tech-${ts.category}-${item}`]} className="hover:text-red-500 transition mt-0.5 disabled:opacity-50">
+                                    <button type="button" onClick={() => confirmDelete(`del-tech-${ts.category}-${item}`, item, () => removeTechItem(ts.category, item))} disabled={busy[`del-tech-${ts.category}-${item}`]} className="hover:text-red-500 transition mt-0.5 disabled:opacity-50">
                                         {busy[`del-tech-${ts.category}-${item}`] ? <Loader2 className="w-3 h-3 animate-spin" /> : <X className="w-3 h-3" />}
                                     </button>
                                 </span>
@@ -614,7 +610,7 @@ const Admin = () => {
                                 </div>
                                 <a href={s.link} target="_blank" rel="noreferrer" className="p-1.5 text-gray-400 hover:text-purple-500 transition shrink-0"><ExternalLink className="w-4 h-4" /></a>
                                 <EditBtn onClick={() => startEditSocial(s)} />
-                                <DeleteBtn loading={busy[`del-social-${s.id}`]} onClick={() => withBusy(`del-social-${s.id}`, () => deleteSocial(s.id))} />
+                                <DeleteBtn loading={busy[`del-social-${s.id}`]} onClick={() => confirmDelete(`del-social-${s.id}`, s.text, () => deleteSocial(s.id))} />
                             </div>
                         ))}
                     </div>
@@ -635,14 +631,9 @@ const Admin = () => {
 
     // ── Render ────────────────────────────────────────────────────────────────
     return (
-        <div className="flex flex-col h-full bg-gray-50">
-            <div className="window-header">
-                <WindowControls target="admin" />
-                <h2 className="flex-1 text-center font-bold text-sm">System Admin</h2>
-                <div className="w-[50px] pointer-events-none" />
-            </div>
-            <div className="flex flex-1 overflow-hidden">
-                <div className="w-44 bg-white border-r border-gray-100 p-3 flex flex-col gap-1 shrink-0">
+        <div className="admin flex flex-col h-full bg-gray-50">
+            <div className="admin-layout flex flex-1 overflow-hidden">
+                <div className="admin-tabs w-44 bg-white border-r border-gray-100 p-3 flex flex-col gap-1 shrink-0">
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 mb-1">Content</p>
                     {TABS.map(({ id, label, icon: TabIcon, color }) => (
                         <button key={id} onClick={() => { setActiveTab(id); setEditingProject(null); setEditingPhoto(null); setEditingBlog(null); setEditingSocial(null); }}
@@ -669,8 +660,4 @@ const Admin = () => {
     );
 };
 
-// Unused imports suppressor — Check/ArrowLeft used above; keep to satisfy linter
-void Check;
-
-const AdminWindow = WindowWrapper(Admin, "admin");
-export default AdminWindow;
+export default Admin;

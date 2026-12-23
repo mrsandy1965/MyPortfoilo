@@ -1,60 +1,37 @@
-# 🖥️ macOS Portfolio
+# Sandesh Lendve, portfolio
 
-A macOS-style interactive developer portfolio built with **React 19**, **Vite**, and **Tailwind CSS v4**, with a live backend powered by **Express** and **PostgreSQL** (via Prisma + Neon).
+A portfolio that works like a desktop. The desktop is a cutting mat with a line of tape on it, and a small line-following robot drives along the line. Draw a new line and the robot follows that one instead.
 
-> Live demo: [my-portfoilo-delta.vercel.app](https://my-portfoilo-delta.vercel.app)
+Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** API and **PostgreSQL** (Prisma and Neon) running as a Vercel Function.
 
----
+> Live: [my-portfoilo-delta.vercel.app](https://my-portfoilo-delta.vercel.app)
 
-## ✨ Features
+## What it does
 
-- 🖱️ macOS-style desktop with draggable, resizable windows
-- 📁 **Finder** — browse projects in a file-folder structure
-- 🌐 **Safari** — view blog posts with a built-in browser UI
-- 💻 **Terminal** — interactive terminal with custom portfolio commands
-- 🖼️ **Photos** — gallery with favorites and tag filtering
-- 📄 **Resume** — embedded Google Drive PDF viewer
-- 📬 **Contact** — social links window
-- 🍎 Apple-style animated boot / loading screen
-- 🔐 **Admin** portal for full content management (projects, blog, gallery, socials)
-- ☁️ **Cloudinary** integration for seamless image uploads in the Admin portal
-- ⚡ Saved content shows at once, then refreshes from PostgreSQL on every load
+- Windows that drag, resize, snap to the edges, maximise and minimise into the dock
+- A separate phone layout: a home screen with full-screen apps, where the back button works
+- Projects, About, Résumé, Photos, Reading list, Terminal and Contact
+- Search with ⌘K or Ctrl+K
+- Light and dark appearance, four mat colours and robot controls in Settings
+- A link for every view, such as `/#/projects/engagecart`
+- Admin for editing all content: open `/#/admin`, or type `admin` in the Terminal
+- Saved content shows at once, then refreshes from the database
 
----
-
-## 🗂️ Project Structure
+## Where things are
 
 ```
-portfolio/
-├── public/            # Static assets (app icons, images)
-├── prisma/            # Prisma schema & migrations
-│   └── schema.prisma
-├── scripts/
-│   ├── seed.cjs       # Database seed
-│   └── snapshot.js    # Saves database content into the build
-├── api/               # Vercel Function that runs the Express app
-│   └── index.js
-├── server/            # Express REST API
-│   ├── app.js         # Routes
-│   ├── db.js          # Prisma client
-│   └── index.js       # Local development server
-└── src/
-    ├── App.jsx        # Root app component
-    ├── main.jsx       # Entry point
-    ├── index.css      # Global styles
-    ├── components/    # Reusable UI (Dock, Navbar, BootScreen, etc.)
-    ├── constants/     # Default / fallback data
-    ├── hoc/           # Higher-order components (WindowWrapper)
-    ├── store/         # Zustand state management
-    └── windows/       # Individual window apps
-        ├── Admin.jsx
-        ├── Contact.jsx
-        ├── Finder.jsx
-        ├── Photos.jsx
-        ├── Resume.jsx
-        ├── Safari.jsx
-        └── Terminal.jsx
+api/, server/      Express API and the Vercel Function that runs it
+prisma/            Database schema
+scripts/           Seed, build-time content snapshot, sharing tags and the no-JavaScript page
+src/components/    Desktop, phone home screen, windows, dock, mat, search
+src/windows/       One file per app
+src/lib/           Robot, terminal, search, routing and text helpers
+src/store/         Content, open windows and visitor settings
+src/data/          Facts from the résumé (experience and education)
+tests/             Unit and API tests
 ```
+
+Projects, skills, photos, links and the bio are edited in Admin. Experience, education and the introduction are in `src/data/profile.js`.
 
 ---
 
@@ -140,6 +117,7 @@ Then open [http://localhost:5173](http://localhost:5173) in your browser.
 | `npm run preview` | Preview the production build locally |
 | `npm run seed` | Seed the database with the default social links |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run the tests |
 
 ---
 
@@ -166,14 +144,13 @@ All endpoints share the site's own address. In development, Vite forwards `/api`
 | Layer | Technology |
 |---|---|
 | **Frontend** | React 19, Vite 7, Tailwind CSS v4 |
-| **Animations** | GSAP 3 + `@gsap/react` |
 | **State Management** | Zustand 5 + Immer |
 | **Backend** | Node.js, Express 5, Multer |
 | **ORM** | Prisma 5 |
 | **Database** | PostgreSQL (hosted on Neon) |
 | **Cloud Storage** | Cloudinary |
 | **Icons** | Lucide React |
-| **Utilities** | clsx, dayjs, react-tooltip |
+| **Tests** | Vitest |
 
 ---
 
@@ -192,37 +169,27 @@ All endpoints share the site's own address. In development, Vite forwards `/api`
 
 ## 📝 Customization
 
-### Update personal info
+### Introduction, experience and résumé
 
-Edit `src/constants/index.js` to change:
-- About Me description
-- Social links (fallback data)
-- Finder folder structures and default projects
+Edit `src/data/profile.js`. To change the résumé, replace the Google Drive file ID in the three `resume` links there.
 
-### Update your resume
+### Projects, skills, posts, photos, links and bio
 
-Replace the Google Drive embed URL in `src/windows/Resume.jsx`:
-
-```jsx
-src="https://drive.google.com/file/d/YOUR_FILE_ID/preview"
-```
-
-### Manage content (projects, blog posts, photos)
-
-Type `admin` in the Terminal window inside the running app. You can create, update, and delete all content directly in your database — no code edits needed.
+Open `/#/admin`, or type `admin` in the Terminal. Changes go straight to the database.
 
 ### Terminal commands
 
-The built-in Terminal supports custom commands defined in `src/windows/Terminal.jsx`. Add your own commands by extending the command handler map.
+Commands live in `src/lib/shell.js`. Add one to `COMMANDS`, and to `HELP` if visitors should see it.
 
 ---
 
-## � Deployment
+## Deployment
 
 The site and the API deploy together as one [Vercel](https://vercel.com/) project, with the database on [Neon](https://neon.tech/).
 
 1. Import the repository into Vercel. `vercel.json` sets the framework and sends `/api` requests to the Express app.
 2. Add `DATABASE_URL`, `ADMIN_SECRET` and the three `CLOUDINARY_` variables to the project's environment variables. Use Neon's **pooled** connection string.
+   If the site moves to another address, set `SITE_URL` too, so sharing previews point to it.
 3. Deploy. The build also saves a copy of the database content into the site, so visitors still see it if the API is down.
 
 ---

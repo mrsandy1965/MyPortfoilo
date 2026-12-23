@@ -1,50 +1,52 @@
-import React from 'react'
-import { Dock, Home, Navbar, Welcome, LoadingScreen} from '#components'
-import { TerminalWindow, SafariWindow, ContactWindow, FinderWindow, ResumeWindow, TxtFileWindow, ImgFileWindow, PhotosWindow, AdminWindow } from '#windows'
-import useContentStore from './store/content'
-import useLocationStore from './store/location'
+import { useCallback, useEffect, useState } from 'react';
+import Desktop from '#components/Desktop';
+import PhoneHome from '#components/PhoneHome';
+import Spotlight from '#components/Spotlight';
+import useContentStore from '#store/content';
+import usePrefs from '#store/prefs';
+import useMedia, { useIsPhone } from '#lib/useMedia';
+import useRoute from '#lib/useRoute';
+import { MATS } from '#constants';
+import { preloadViews } from '#windows';
 
 const App = () => {
-  const { fetchContent, locations } = useContentStore();
-  const { activeLocation, setActiveLocation } = useLocationStore();
-  const [loading, setLoading] = React.useState(true);
+    const fetchContent = useContentStore((s) => s.fetchContent);
+    const { theme, mat } = usePrefs();
+    const systemDark = useMedia('(prefers-color-scheme: dark)');
+    const phone = useIsPhone();
+    const [searching, setSearching] = useState(false);
+    const openSearch = useCallback(() => setSearching(true), []);
 
-  // Refresh the content in the background; the boot animation never waits for the API
-  React.useEffect(() => {
-    fetchContent();
-    const timer = setTimeout(() => setLoading(false), 2000);
-    return () => clearTimeout(timer);
-  }, [fetchContent]);
+    useRoute(phone);
 
-  // Keep the folder open in Finder in step with refreshed content
-  React.useEffect(() => {
-    const folders = [...Object.values(locations), ...locations.work.children];
-    const fresh = folders.find((folder) =>
-      activeLocation?.dbId ? folder.dbId === activeLocation.dbId : folder.id === activeLocation?.id
+    // The saved content is already on screen; this brings in anything newer.
+    useEffect(() => { fetchContent(); preloadViews(); }, [fetchContent]);
+
+    useEffect(() => {
+        const dark = theme === 'dark' || (theme === 'system' && systemDark);
+        const colors = MATS.find((m) => m.id === mat) ?? MATS[0];
+        const root = document.documentElement;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.style.setProperty('--mat', dark ? colors.dark : colors.light);
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? colors.dark : colors.light);
+    }, [theme, mat, systemDark]);
+
+    useEffect(() => {
+        const onKeyDown = (e) => {
+            if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey)) return;
+            e.preventDefault();
+            setSearching((open) => !open);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, []);
+
+    return (
+        <>
+            {phone ? <PhoneHome onSearch={openSearch} /> : <Desktop onSearch={openSearch} />}
+            {searching && <Spotlight onClose={() => setSearching(false)} />}
+        </>
     );
-    if (fresh && fresh !== activeLocation) setActiveLocation(fresh);
-  }, [locations, activeLocation, setActiveLocation]);
+};
 
-  if (loading) return <LoadingScreen />;
-
-  return (
-    <main>
-      <Navbar />
-      <Welcome />
-      <Dock />
-
-      <TerminalWindow />
-      <SafariWindow />
-      <ContactWindow />
-      <FinderWindow />
-      <ResumeWindow />
-      <TxtFileWindow />
-      <ImgFileWindow />
-      <PhotosWindow />
-      <AdminWindow />
-      <Home />
-    </main>
-  )
-}
-
-export default App
+export default App;

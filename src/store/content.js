@@ -1,12 +1,6 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
-import {
-    locations as initialLocations,
-    gallery as initialGallery,
-    techStack as initialTechStack,
-    blogPosts as initialBlogPosts,
-    socials as initialSocials
-} from '#constants';
+import { socials as initialSocials } from '#constants';
 import shrinkImage from './shrinkImage';
 
 // Content saved at build time by scripts/snapshot.js (absent when the build had no database).
@@ -14,74 +8,14 @@ const snapshot = Object.values(
     import.meta.glob('../generated/content.json', { eager: true, import: 'default' })
 )[0];
 
-const mapProjectsToLocations = (projects) =>
-    projects.map((p, index) => {
-        const children = [];
-        if (p.description && p.description.length > 0) {
-            children.push({ id: 1, name: `${p.name} Info.txt`, icon: '/images/txt.png', kind: 'file', fileType: 'txt', position: 'top-5 left-10', description: p.description });
-        }
-        if (p.link) {
-            children.push({ id: 2, name: 'Website', icon: '/images/safari.png', kind: 'file', fileType: 'url', href: p.link, position: 'top-10 right-20' });
-        }
-        if (p.githubLink) {
-            children.push({ id: 5, name: 'Github', icon: '/icons/github.svg', kind: 'file', fileType: 'url', href: p.githubLink, position: 'top-10 left-40' });
-        }
-        if (p.imageUrl) {
-            children.push({ id: 3, name: 'Preview.png', icon: '/images/image.png', kind: 'file', fileType: 'img', imageUrl: p.imageUrl, position: 'top-20 right-10' });
-        }
-        const ITEMS_PER_COL = 5;
-        const col = Math.floor(index / ITEMS_PER_COL);
-        const row = index % ITEMS_PER_COL;
-        return {
-            id: 100 + index,
-            dbId: p.id,
-            name: p.name,
-            icon: p.icon || '/images/folder.png',
-            kind: 'folder',
-            position: index % 2 === 0 ? `top-${10 + index * 5} left-10` : `top-${10 + index * 5} right-10`,
-            style: { top: `${5 + row * 16}vh`, right: `${5 + col * 10}vw` },
-            children,
-        };
-    });
-
-const ABOUT_PHOTO_NAMES = ['me.png', 'casual-me.png', 'conference-me.png'];
-const ABOUT_PHOTO_POSITIONS = ['top-10 left-5', 'top-28 right-72', 'top-52 left-80'];
-
-const buildAboutFiles = (about, currentFiles) => {
-    const photos = (about.photos || []).slice(0, ABOUT_PHOTO_NAMES.length).map((url, i) => ({
-        id: i + 1,
-        name: ABOUT_PHOTO_NAMES[i],
-        icon: url, // Show as Finder thumbnail
-        kind: 'file',
-        fileType: 'img',
-        position: ABOUT_PHOTO_POSITIONS[i],
-        imageUrl: url,
-    }));
-    const textFiles = currentFiles.filter((file) => file.fileType === 'txt').map((file) => ({
-        ...file,
-        subtitle: about.subtitle || 'Meet the Developer Behind the Code',
-        description: about.bio || [],
-        image: about.photos?.[0],
-    }));
-    return [...photos, ...textFiles];
-};
-
 // Copies whichever parts of the content are valid into the state and leaves the rest alone.
 const applyContent = (state, { techStack, blogPosts, gallery, socials, projects, about } = {}) => {
     if (Array.isArray(techStack)) state.techStack = techStack;
     if (Array.isArray(blogPosts)) state.blogPosts = blogPosts;
     if (Array.isArray(gallery)) state.gallery = gallery;
     if (Array.isArray(socials)) state.socials = socials;
-    if (Array.isArray(projects)) {
-        state.locations.work = { ...state.locations.work, children: mapProjectsToLocations(projects) };
-    }
-    if (about?.id) {
-        state.about = about;
-        state.locations.about = {
-            ...state.locations.about,
-            children: buildAboutFiles(about, state.locations.about.children),
-        };
-    }
+    if (Array.isArray(projects)) state.projects = projects;
+    if (about?.id) state.about = about;
     return state;
 };
 
@@ -95,12 +29,12 @@ const useContentStore = create(
     immer((set, get) => ({
         // Data: the saved content first, then fetchContent() refreshes it
         ...applyContent({
-            locations: { ...initialLocations },
-            gallery: initialGallery,
-            techStack: initialTechStack,
-            blogPosts: initialBlogPosts,
+            projects: [],
+            gallery: [],
+            techStack: [],
+            blogPosts: [],
             socials: initialSocials,
-            about: { name: 'Sandesh', subtitle: 'Meet the Developer Behind the Code', bio: [], photos: [] },
+            about: { name: 'Sandesh', subtitle: '', bio: [], photos: [] },
         }, snapshot),
 
         isLoading: false,
@@ -277,21 +211,6 @@ const useContentStore = create(
             await get().fetchContent();
         },
 
-        toggleFavorite: (id) => set((state) => {
-            const photo = state.gallery?.find(p => p.id === id);
-            if (photo) photo.isFavorite = !photo.isFavorite;
-        }),
-
-        addTag: (id, tag) => set((state) => {
-            const photo = state.gallery?.find(p => p.id === id);
-            if (photo && !photo.tags.includes(tag)) photo.tags.push(tag);
-        }),
-
-        removeTag: (id, tag) => set((state) => {
-            const photo = state.gallery?.find(p => p.id === id);
-            if (photo) photo.tags = photo.tags.filter(t => t !== tag);
-        }),
-
         // ---- Blog Posts ----
         createBlogPost: async (postData, imageFile) => {
             const token = get().adminToken;
@@ -387,27 +306,6 @@ const useContentStore = create(
             if (!res.ok) throw new Error('Failed to update social');
             await get().fetchContent();
         },
-
-        // ---- Reset (local only) ----
-        resetData: () => set((state) => {
-            state.locations = initialLocations;
-            state.gallery = initialGallery;
-            state.techStack = initialTechStack;
-            state.blogPosts = initialBlogPosts;
-            state.socials = initialSocials;
-        }),
-
-        // Keep old local actions for backward compat
-        addItemToTechStack: (category, item) => set((state) => {
-            const stack = state.techStack.find(s => s.category === category);
-            if (stack && !stack.items.includes(item)) stack.items.push(item);
-            else if (!stack) state.techStack.push({ category, items: [item] });
-        }),
-        updateTechStack: (category, items) => set((state) => {
-            const stack = state.techStack.find(s => s.category === category);
-            if (stack) stack.items = items;
-            else state.techStack.push({ category, items });
-        }),
     }))
 );
 

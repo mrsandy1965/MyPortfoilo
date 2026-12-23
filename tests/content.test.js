@@ -1,0 +1,107 @@
+import { describe, expect, it, vi } from 'vitest';
+import { formatDate, hostOf, safeHref, slugify, splitProjectName } from '../src/lib/text.js';
+import { sized } from '../src/lib/image.js';
+import { buildIndex, search } from '../src/lib/search.js';
+import { complete, resolvePath, run } from '../src/lib/shell.js';
+import { buildPlainContent } from '../scripts/pageContent.js';
+import { apps } from '../src/constants/index.js';
+
+const content = {
+    projects: [
+        { id: 1, name: 'MESSMATEE - MESS MANAGEMENT SYSTEM', description: ['Campus dining.'], link: 'https://mess.example', techStack: ['Next.js', 'Prisma'] },
+        { id: 2, name: 'EngageCart', description: ['A shop.'], githubLink: 'https://github.com/x/y', techStack: [] },
+    ],
+    techStack: [{ category: 'Frontend', items: ['React.js'] }],
+    socials: [{ id: 1, text: 'Email', link: 'mailto:a@b.c?subject=Hi' }],
+    blogPosts: [], about: { bio: ['Hello.'] },
+};
+
+describe('text', () => {
+    it('splits and calms project names', () => {
+        expect(splitProjectName('MESSMATEE - MESS MANAGEMENT SYSTEM')).toEqual({ title: 'Messmatee', subtitle: 'Mess Management System' });
+        expect(splitProjectName('AI CAREER COACH').title).toBe('AI Career Coach');
+        expect(splitProjectName('EngageCart')).toEqual({ title: 'EngageCart', subtitle: '' });
+    });
+    it('makes slugs, hosts and dates', () => {
+        expect(slugify('AI Career Coach')).toBe('ai-career-coach');
+        expect(hostOf('https://www.jsmastery.com/blog')).toBe('jsmastery.com');
+        expect(hostOf('nonsense')).toBe('');
+        expect(formatDate('2026-03-05')).toBe('March 2026');
+        expect(formatDate('last summer')).toBe('last summer');
+    });
+    it('refuses addresses that could run code', () => {
+        expect(safeHref('https://a.b')).toBe('https://a.b');
+        expect(safeHref('javascript:alert(1)')).toBeUndefined();
+        expect(safeHref('//evil.example')).toBeUndefined();
+        expect(safeHref(null)).toBeUndefined();
+    });
+});
+
+describe('images', () => {
+    it('resizes Cloudinary images once and leaves others alone', () => {
+        const url = 'https://res.cloudinary.com/me/image/upload/v177/portfolio/a.jpg';
+        expect(sized(url, 'w_10')).toBe('https://res.cloudinary.com/me/image/upload/f_auto,q_auto,w_10/v177/portfolio/a.jpg');
+        expect(sized(sized(url, 'w_10'), 'w_20')).toBe(sized(url, 'w_10'));
+        expect(sized('/images/project-1.png')).toBe('/images/project-1.png');
+    });
+});
+
+describe('search', () => {
+    const index = buildIndex({ content, apps, actions: [] });
+    it('finds projects by name and by technology', () => {
+        expect(search(index, 'mess')[0].title).toBe('Messmatee');
+        expect(search(index, 'prisma')[0].title).toBe('Messmatee');
+        expect(search(index, 'resume')[0].title).toBe('Résumé');
+        expect(search(index, 'zzz')).toEqual([]);
+    });
+    it('keeps Admin out of the results', () => {
+        expect(search(index, 'admin').some((item) => item.title === 'Admin')).toBe(false);
+    });
+});
+
+describe('terminal', () => {
+    const ctx = () => ({
+        content, apps, profile: { name: 'Sandesh Lendve' }, openApp: vi.fn(), closeApp: vi.fn(),
+        prefs: { speed: 110, setTheme: vi.fn(), setMat: vi.fn(), setRunning: vi.fn(), setSpeed: vi.fn(), resetTrack: vi.fn() },
+    });
+    it('walks the files', () => {
+        expect(run('ls projects', { ctx: ctx() }).out).toEqual(['messmatee/', 'engagecart/']);
+        expect(run('cd projects/messmatee', { ctx: ctx() }).cwd).toEqual(['projects', 'messmatee']);
+        expect(run('ls', { ctx: ctx(), cwd: ['projects', 'engagecart'] }).out).toEqual(['readme.md', 'source.url']);
+        expect(run('cat contact.txt', { ctx: ctx() }).out[0].text).toBe('Email: a@b.c');
+        expect(run('cd nowhere', { ctx: ctx() }).out[0]).toMatch('no such folder');
+        expect(resolvePath(['projects'], '../..')).toEqual([]);
+    });
+    it('opens apps and projects', () => {
+        const c = ctx();
+        run('open engagecart', { ctx: c });
+        expect(c.openApp).toHaveBeenLastCalledWith('projects', 'engagecart');
+        run('open Résumé', { ctx: c });
+        expect(c.openApp).toHaveBeenLastCalledWith('resume');
+        run('admin', { ctx: c });
+        expect(c.openApp).toHaveBeenLastCalledWith('admin');
+    });
+    it('drives the robot', () => {
+        const c = ctx();
+        run('robot faster', { ctx: c });
+        expect(c.prefs.setSpeed).toHaveBeenCalledWith(150);
+    });
+    it('treats built-in object names as unknown commands', () => {
+        expect(run('constructor', { ctx: ctx() }).out[0]).toMatch('command not found');
+        expect(run('cat __proto__', { ctx: ctx() }).out[0]).toMatch('no such file');
+    });
+    it('completes commands and files', () => {
+        expect(complete('proj', { ctx: ctx() })).toBe('projects ');
+        expect(complete('cat projects/mess', { ctx: ctx() })).toBe('cat projects/messmatee/');
+        expect(complete('open eng', { ctx: ctx() })).toBe('open engagecart');
+    });
+});
+
+describe('plain version of the page', () => {
+    it('includes the projects and escapes what is in the database', () => {
+        const html = buildPlainContent({ ...content, projects: [{ name: '<script>x</script>', link: 'javascript:x' }] });
+        expect(html).not.toContain('<script>');
+        expect(html).not.toContain('javascript:');
+        expect(buildPlainContent(content)).toContain('Messmatee');
+    });
+});
