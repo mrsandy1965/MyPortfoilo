@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { bestLine, descendOnce, errorOf, errorsAt, makePoints } from '#lib/regression';
 import { useCommand } from '#store/ui';
+import { playground } from '#owner';
+
+const { about, code } = playground.regression;
 
 const DATA = { x: [0, 10], y: [-12, 34] };
 const MAP = { m: [-3, 7], b: [-10, 16] };
@@ -195,7 +198,7 @@ const Regression = () => {
     return (
         <div className="regression">
             <div className="regression-controls">
-                <p>Move the line until it fits, then let gradient descent do it. I first built this in Python with Streamlit. <a className="link" href="https://github.com/mrsandy1965/Linear-Regression-visualizer" target="_blank" rel="noopener noreferrer">See that code</a></p>
+                <p>Move the line until it fits, then let gradient descent do it. {about} {code && <a className="link" href={code.href} target="_blank" rel="noopener noreferrer">{code.text}</a>}</p>
                 <dl className="laps">
                     <div><dt>Your line</dt><dd>y = {lost ? '?' : `${line.m.toFixed(2)}x ${line.b < 0 ? '−' : '+'} ${Math.abs(line.b).toFixed(2)}`}</dd></div>
                     <div><dt>Error (mean squared)</dt><dd>{short(error)}</dd></div>

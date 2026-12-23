@@ -1,24 +1,12 @@
 import { useEffect, useState } from 'react';
 import useContentStore from '#store/content';
-import { history, profile } from '#data/profile';
+import History from '#components/History';
+import { profile } from '#owner';
 import useWindowStore from '#store/window';
 import { sized } from '#lib/image';
 import { allProjects } from '#lib/projects';
 import { projectsWith } from '#lib/stack';
-import { safeHref, slugify } from '#lib/text';
-
-const Entry = ({ title, place, dates, note, link, picked }) => (
-    <li id={`about-${slugify(title)}`} data-picked={picked || undefined}>
-        <p className="entry-dates">{dates}</p>
-        <div>
-            <h5>{title}</h5>
-            <p className="entry-place">{place}</p>
-            {note?.length === 1 && <p>{note[0]}</p>}
-            {note?.length > 1 && <ul>{note.map((text) => <li key={text}>{text}</li>)}</ul>}
-            {link && <a className="link" href={safeHref(link.href)} target="_blank" rel="noopener noreferrer">{link.text}</a>}
-        </div>
-    </li>
-);
+import { slugify } from '#lib/text';
 
 const About = () => {
     const about = useContentStore((s) => s.about);
@@ -42,16 +30,12 @@ const About = () => {
                 )}
                 <div className="prose">
                     <h3>{profile.name}</h3>
+                    <p className="about-intro">{profile.intro}</p>
                     {about.bio.map((text) => <p key={text}>{text}</p>)}
                 </div>
             </div>
 
-            {history.map(({ id, title, entries }) => (
-                <section key={id}>
-                    <h4>{title}</h4>
-                    <ol className="entries">{entries.map((entry) => <Entry key={entry.title + entry.dates} {...entry} picked={slugify(entry.title) === param} />)}</ol>
-                </section>
-            ))}
+            <History param={param} />
 
             {techStack.length > 0 && (
                 <>

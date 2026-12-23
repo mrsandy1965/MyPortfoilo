@@ -13,7 +13,7 @@ const Showcase = ({ projects }) => {
     const [broken, setBroken] = useState([]);
     const from = useRef(null); // where a swipe began
     const swiped = useRef(false);
-    const items = projects.filter(({ image, slug }) => image && !broken.includes(slug));
+    const items = projects.filter(({ image, slug, down }) => image && !down && !broken.includes(slug));
     const count = items.length;
     if (!count) return null;
 

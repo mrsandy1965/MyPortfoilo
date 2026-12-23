@@ -1,8 +1,8 @@
 import { ArrowUpRight, ChevronLeft, GitMerge } from 'lucide-react';
 import useWindowStore from '#store/window';
-import { contributions, linkOf } from '#data/contributions';
+import { contributions, linkOf, profile } from '#owner';
 
-const day = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+const day = new Intl.DateTimeFormat(profile.locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 const OpenSource = () => {
     const param = useWindowStore((s) => s.windows.opensource?.param);

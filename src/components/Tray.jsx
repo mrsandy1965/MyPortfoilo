@@ -5,10 +5,11 @@ import NoticeList from './NoticeList';
 import useDismiss from '#lib/useDismiss';
 import useSystem from '#lib/useSystem';
 import useUi from '#store/ui';
+import { profile } from '#owner';
 
-const whole = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-const time = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' });
-const date = new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const whole = new Intl.DateTimeFormat(profile.locale, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const time = new Intl.DateTimeFormat(profile.locale, { hour: 'numeric', minute: '2-digit' });
+const date = new Intl.DateTimeFormat(profile.locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 const Clock = ({ stacked }) => {
     const [now, setNow] = useState(() => new Date());

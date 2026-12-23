@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
-import { socials as initialSocials } from '#constants';
+import { profile, socials, starter } from '#owner';
 import shrinkImage from './shrinkImage';
 
 // Content saved at build time by scripts/snapshot.js (absent when the build had no database).
@@ -25,46 +25,48 @@ const fetchJson = async (path) => {
     return res.json();
 };
 
+// The browser holds the session in a cookie. The server's own explanation becomes the error.
+export const send = async (method, path, body, headers) => {
+    const isForm = body instanceof FormData;
+    const res = await fetch(`/api/${path}`, {
+        method,
+        headers: { ...headers, ...(body && !isForm && { 'Content-Type': 'application/json' }) },
+        body: isForm || !body ? body : JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error ?? `The server answered ${res.status}. Try again.`);
+    return data;
+};
+
 const useContentStore = create(
     immer((set, get) => ({
         // Data: the saved content first, then fetchContent() refreshes it
         ...applyContent({
-            projects: [],
-            gallery: [],
-            techStack: [],
-            blogPosts: [],
-            socials: initialSocials,
-            about: { name: 'Sandesh', subtitle: '', bio: [], photos: [] },
-        }, snapshot),
+            ...starter, socials,
+        }, profile.admin ? snapshot : {}),
 
         isLoading: false,
         error: null,
 
         // Admin
-        adminToken: '',
-        adminError: '',
-        adminLoading: false,
+        signedIn: null, // null until the server has been asked
 
-        setAdminToken: (token) => set((state) => { state.adminToken = token; state.adminError = ''; }),
-
-        verifyAdminToken: async (token) => {
-            set((state) => { state.adminLoading = true; state.adminError = ''; });
-            try {
-                const res = await fetch(`/api/admin/verify`, {
-                    method: 'POST',
-                    headers: { 'X-Admin-Token': token },
-                });
-                if (!res.ok) throw new Error('Invalid password');
-                set((state) => { state.adminToken = token; state.adminLoading = false; });
-                return true;
-            } catch (err) {
-                set((state) => { state.adminError = err.message; state.adminLoading = false; });
-                return false;
-            }
+        checkSession: async () => {
+            const { signedIn } = await send('GET', 'admin/session').catch(() => ({ signedIn: false }));
+            set({ signedIn });
+        },
+        signIn: async (password) => {
+            await send('POST', 'admin/verify', undefined, { 'X-Admin-Token': password });
+            set({ signedIn: true });
+        },
+        signOut: async () => {
+            await send('POST', 'admin/sign-out').catch(() => {});
+            set({ signedIn: false });
         },
 
         // ---- Fetch (public) ----
         fetchContent: async () => {
+            if (!profile.admin) return;
             set((state) => { state.isLoading = true; state.error = null; });
             const paths = {
                 techStack: '/api/tech-stack',
@@ -91,219 +93,28 @@ const useContentStore = create(
             });
         },
 
-        updateAbout: async (aboutData, newPhotos) => {
-            const token = get().adminToken;
-            // Upload any new photos to Cloudinary first
-            const uploadedPhotos = await Promise.all(
-                (newPhotos || []).map(f => get().uploadImage(f))
-            );
-            const allPhotos = [
-                ...(aboutData.existingPhotos || []),
-                ...uploadedPhotos,
-            ];
-            const res = await fetch(`/api/about`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify({ ...aboutData, photos: allPhotos }),
-            });
-            if (!res.ok) throw new Error('Failed to update about');
-            const updated = await res.json();
-            set((state) => { applyContent(state, { about: updated }); });
-            return updated;
+        // ---- Admin: every change goes to the API, then the content is read again ----
+        updateAbout: async ({ photos, ...about }) => {
+            const addresses = await Promise.all(photos.map((photo) => (photo instanceof File ? get().uploadImage(photo) : photo)));
+            const saved = await send('PUT', 'about', { ...about, photos: addresses });
+            set((state) => { applyContent(state, { about: saved }); });
+            return saved;
         },
 
-        // ---- Upload Helper ----
         uploadImage: async (file) => {
-            const token = get().adminToken;
-            const formData = new FormData();
-            formData.append('image', await shrinkImage(file));
-            const res = await fetch(`/api/upload`, {
-                method: 'POST',
-                headers: { 'X-Admin-Token': token },
-                body: formData,
-            });
-            if (!res.ok) throw new Error('Image upload failed');
-            const data = await res.json();
-            return data.url;
+            const form = new FormData();
+            form.append('image', await shrinkImage(file));
+            return (await send('POST', 'upload', form)).url;
         },
 
-        // ---- Projects ----
-        createProject: async (projectData, imageFile) => {
-            const token = get().adminToken;
-            let imageUrl = projectData.imageUrl || '';
-            if (imageFile) imageUrl = await get().uploadImage(imageFile);
-
-            const res = await fetch(`/api/projects`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify({ ...projectData, imageUrl }),
-            });
-            if (!res.ok) throw new Error('Failed to create project');
+        // `field` is where this kind of content keeps its picture.
+        save: async (path, id, data, field, file) => {
+            const picture = file ? { [field]: await get().uploadImage(file) } : {};
+            await send(id ? 'PUT' : 'POST', id ? `${path}/${id}` : path, { ...data, ...picture });
             await get().fetchContent();
         },
-
-        deleteProject: async (id) => {
-            const token = get().adminToken;
-            const res = await fetch(`/api/projects/${id}`, {
-                method: 'DELETE',
-                headers: { 'X-Admin-Token': token },
-            });
-            if (!res.ok) throw new Error('Failed to delete project');
-            await get().fetchContent();
-        },
-
-        updateProject: async (id, projectData, imageFile) => {
-            const token = get().adminToken;
-            let imageUrl = projectData.imageUrl || '';
-            if (imageFile) imageUrl = await get().uploadImage(imageFile);
-            const techArr = Array.isArray(projectData.techStack) ? projectData.techStack
-                : (projectData.techStack || '').split(',').map(t => t.trim()).filter(Boolean);
-            const res = await fetch(`/api/projects/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify({
-                    ...projectData,
-                    techStack: techArr,
-                    description: Array.isArray(projectData.description) ? projectData.description
-                        : projectData.description ? [projectData.description] : [],
-                    imageUrl,
-                }),
-            });
-            if (!res.ok) throw new Error('Failed to update project');
-            await get().fetchContent();
-        },
-
-        // ---- Photos ----
-        createPhoto: async (photoData, imageFile) => {
-            const token = get().adminToken;
-            let img = photoData.img || '';
-            if (imageFile) img = await get().uploadImage(imageFile);
-
-            const res = await fetch(`/api/gallery`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify({ ...photoData, img }),
-            });
-            if (!res.ok) throw new Error('Failed to create photo');
-            await get().fetchContent();
-        },
-
-        deletePhoto: async (id) => {
-            const token = get().adminToken;
-            const res = await fetch(`/api/gallery/${id}`, {
-                method: 'DELETE',
-                headers: { 'X-Admin-Token': token },
-            });
-            if (!res.ok) throw new Error('Failed to delete photo');
-            await get().fetchContent();
-        },
-
-        updatePhoto: async (id, photoData, imageFile) => {
-            const token = get().adminToken;
-            let img = photoData.img || '';
-            if (imageFile) img = await get().uploadImage(imageFile);
-            const res = await fetch(`/api/gallery/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify({ ...photoData, img }),
-            });
-            if (!res.ok) throw new Error('Failed to update photo');
-            await get().fetchContent();
-        },
-
-        // ---- Blog Posts ----
-        createBlogPost: async (postData, imageFile) => {
-            const token = get().adminToken;
-            let image = postData.image || '';
-            if (imageFile) image = await get().uploadImage(imageFile);
-
-            const res = await fetch(`/api/blog-posts`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify({ ...postData, image }),
-            });
-            if (!res.ok) throw new Error('Failed to create blog post');
-            await get().fetchContent();
-        },
-
-        deleteBlogPost: async (id) => {
-            const token = get().adminToken;
-            const res = await fetch(`/api/blog-posts/${id}`, {
-                method: 'DELETE',
-                headers: { 'X-Admin-Token': token },
-            });
-            if (!res.ok) throw new Error('Failed to delete blog post');
-            await get().fetchContent();
-        },
-
-        updateBlogPost: async (id, postData, imageFile) => {
-            const token = get().adminToken;
-            let image = postData.image || '';
-            if (imageFile) image = await get().uploadImage(imageFile);
-            const tagsArr = Array.isArray(postData.tags) ? postData.tags
-                : (postData.tags || '').split(',').map(t => t.trim()).filter(Boolean);
-            const res = await fetch(`/api/blog-posts/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify({ ...postData, tags: tagsArr, image }),
-            });
-            if (!res.ok) throw new Error('Failed to update blog post');
-            await get().fetchContent();
-        },
-
-        // ---- Tech Stack ----
-        addTechItem: async (category, item) => {
-            const token = get().adminToken;
-            const res = await fetch(`/api/tech-stack`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify({ category, item }),
-            });
-            if (!res.ok) throw new Error('Failed to add tech item');
-            await get().fetchContent();
-        },
-
-        removeTechItem: async (category, item) => {
-            const token = get().adminToken;
-            const res = await fetch(`/api/tech-stack/item`, {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify({ category, item }),
-            });
-            if (!res.ok) throw new Error('Failed to remove tech item');
-            await get().fetchContent();
-        },
-
-        // ---- Socials ----
-        createSocial: async (socialData) => {
-            const token = get().adminToken;
-            const res = await fetch(`/api/socials`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify(socialData),
-            });
-            if (!res.ok) throw new Error('Failed to create social');
-            await get().fetchContent();
-        },
-
-        deleteSocial: async (id) => {
-            const token = get().adminToken;
-            const res = await fetch(`/api/socials/${id}`, {
-                method: 'DELETE',
-                headers: { 'X-Admin-Token': token },
-            });
-            if (!res.ok) throw new Error('Failed to delete social');
-            await get().fetchContent();
-        },
-
-        updateSocial: async (id, socialData) => {
-            const token = get().adminToken;
-            const res = await fetch(`/api/socials/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
-                body: JSON.stringify(socialData),
-            });
-            if (!res.ok) throw new Error('Failed to update social');
+        remove: async (path, body) => {
+            await send('DELETE', path, body);
             await get().fetchContent();
         },
     }))

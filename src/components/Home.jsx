@@ -5,16 +5,17 @@ import Intro from './Intro';
 import Showcase from './Showcase';
 import useProjects from '#lib/useProjects';
 import usePrefs from '#store/prefs';
-import useWindowStore from '#store/window';
+import useWindowStore, { frontWindow } from '#store/window';
 
 // What stands on the desktop itself: who, the work, and the facts.
 const Home = () => {
     const projects = useProjects();
     const widgets = usePrefs((s) => s.widgets);
+    const behind = useWindowStore((s) => frontWindow(s.windows) !== null);
     const openWindow = useWindowStore((s) => s.openWindow);
 
     return (
-        <div className="home">
+        <div className="home" data-behind={behind || undefined}>
             <Intro />
             <Showcase projects={projects} />
             {widgets && <Facts />}

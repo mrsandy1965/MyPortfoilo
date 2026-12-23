@@ -38,15 +38,15 @@ const ProjectDetail = ({ item, projects, onPick }) => {
             <h3>{title}</h3>
             {(subtitle || date) && <p className="lede">{[subtitle, date].filter(Boolean).join(', ')}</p>}
             <div className="actions">
-                {live && framed && <button type="button" className="button button-main" onClick={() => openWindow('browser', slug)}>Try it here</button>}
+                {live && framed && <button type="button" className="button button-main" onClick={() => openWindow('browser', slug)}>{note ? 'Look at it here' : 'Try it here'}</button>}
                 {live && <a className="button" href={live} target="_blank" rel="noopener noreferrer">Open in a new tab<ArrowUpRight aria-hidden="true" /></a>}
                 {code && <a className="button" href={code} target="_blank" rel="noopener noreferrer">View the code<ArrowUpRight aria-hidden="true" /></a>}
             </div>
             {live && note && <p className="hint">{note}</p>}
-            <Picture key={image} src={image} title={title} wide />
             <div className="prose">
                 {project.description?.map((text) => <p key={text}>{text}</p>)}
             </div>
+            <Picture key={image} src={image} title={title} wide />
             {techOf(project).length > 0 && (
                 <>
                     <h4>How it is put together</h4>

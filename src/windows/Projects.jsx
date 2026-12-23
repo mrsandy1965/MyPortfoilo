@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Eye, LayoutGrid, List, Search } from 'lucide-react';
 import Folder from '#components/Folder';
 import ProjectDetail from '#components/ProjectDetail';
+import { apps } from '#constants';
+import { playground } from '#owner';
 import useContentStore from '#store/content';
 import usePrefs from '#store/prefs';
 import useUi from '#store/ui';
@@ -10,7 +12,8 @@ import useProjects from '#lib/useProjects';
 import { layerOf, projectsWith, techIn, techOf } from '#lib/stack';
 import { slugify } from '#lib/text';
 
-const MADE = [['flow', 'NextFlow mini'], ['racer', 'Car Racer'], ['regression', 'Linear Regression']];
+const MADE = apps.filter(({ id }) => playground[id]);
+const OPEN_SOURCE = apps.some(({ id }) => id === 'opensource');
 
 const Sidebar = ({ param, tags, onPick }) => {
     const openWindow = useWindowStore((s) => s.openWindow);
@@ -19,10 +22,10 @@ const Sidebar = ({ param, tags, onPick }) => {
         <nav className="sidebar" aria-label="Folders and tags">
             <h4>Favourites</h4>
             <button type="button" aria-current={!isTag || undefined} onClick={() => onPick(null)}>Projects</button>
-            <button type="button" onClick={() => openWindow('opensource')}>Open source</button>
+            {OPEN_SOURCE && <button type="button" onClick={() => openWindow('opensource')}>Open source</button>}
             <button type="button" onClick={() => openWindow('resume')}>Résumé</button>
-            <h4>Play with</h4>
-            {MADE.map(([id, title]) => <button key={id} type="button" onClick={() => openWindow(id)}>{title}</button>)}
+            {MADE.length > 0 && <h4>Play with</h4>}
+            {MADE.map(({ id, title }) => <button key={id} type="button" onClick={() => openWindow(id)}>{title}</button>)}
             <h4>Tags</h4>
             {tags.map(({ name, slug, layer, count }) => (
                 <button key={slug} type="button" aria-current={param === `with-${slug}` || undefined} onClick={() => onPick(`with-${slug}`)}>

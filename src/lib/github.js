@@ -1,4 +1,6 @@
-const USER = 'mrsandy1965';
+import { profile } from '../owner/index.js';
+
+const USER = profile.github;
 const KEY = 'portfolio-github';
 const HOUR = 36e5;
 
@@ -10,6 +12,7 @@ const get = async (path) => {
 
 // Public facts, straight from GitHub to the visitor's browser. Kept for an hour, because GitHub limits how often a visitor may ask.
 export const loadGithub = async () => {
+    if (!USER) throw new Error('No GitHub user name is set');
     try {
         const saved = JSON.parse(localStorage.getItem(KEY));
         if (saved && Date.now() - saved.at < HOUR) return saved;

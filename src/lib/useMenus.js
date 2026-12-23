@@ -6,7 +6,7 @@ import usePrefs from '#store/prefs';
 import useUi from '#store/ui';
 import useWindowStore from '#store/window';
 import { apps } from '#constants';
-import { profile } from '#data/profile';
+import { profile } from '#owner';
 
 // The menus for one app, or for the desktop when `front` is null.
 const useMenus = (front) => {

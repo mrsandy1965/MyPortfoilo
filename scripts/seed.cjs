@@ -5,7 +5,7 @@ require('dotenv').config();
 const prisma = new PrismaClient();
 
 const main = async () => {
-    const { socials } = await import('../src/constants/index.js');
+    const { socials } = await import('../src/owner/index.js');
     for (const { text, icon, bg, link } of socials) {
         const existing = await prisma.socialProfile.findFirst({ where: { text } });
         if (existing) continue;

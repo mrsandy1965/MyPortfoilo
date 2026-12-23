@@ -1,13 +1,4 @@
-// Facts from Sandesh's résumé (December 2026). Skills, photos, links and the bio come from the database (see Admin).
-export const profile = {
-    name: 'Sandesh Lendve',
-    role: 'Full-stack developer',
-    intro: "I build web apps, from the database to the last button. Right now I'm a software developer intern at Skailama, and I study AI and ML engineering in Pune.",
-    summary: 'Full-stack developer, software developer intern at Skailama and AI and ML engineering student in Pune. See projects, experience and résumé.',
-    resumeUrl: '/resume.pdf',
-    email: '8055sandesh8055@gmail.com',
-};
-
+// What the About window lists. `words` are only for search.
 export const experience = [
     {
         title: 'Software developer intern',
@@ -36,7 +27,7 @@ export const experience = [
 export const education = [
     {
         title: 'Bachelor of Engineering, AI and ML',
-        words: 'artificial intelligence machine learning degree college university', // only for search
+        words: 'artificial intelligence machine learning degree college university',
         place: 'Newton School of Technology, ADYPU, Pune',
         dates: '2024 to 2028',
         note: ['Current grade 9.41 out of 10.'],
@@ -74,32 +65,4 @@ export const history = [
     { id: 'education', title: 'Education', kind: 'Education', entries: education },
     { id: 'certificates', title: 'Certificates', kind: 'Certificate', entries: certificates },
     { id: 'activities', title: 'Activities', kind: 'Activity', entries: activities },
-];
-
-// Links on the résumé that are not saved in Admin.
-export const moreLinks = [
-    { id: 'codeforces', text: 'Codeforces', link: 'https://codeforces.com/profile/DevMatrix' },
-    { id: 'leetcode', text: 'LeetCode', link: 'https://leetcode.com/u/DevMatrix/' },
-];
-
-// The résumé's projects in its order. Those already saved in Admin only get their date from here;
-// a project with a name is shown from here until one with the same address is saved in Admin.
-export const resumeProjects = [
-    { link: 'https://mess-matee.vercel.app/', date: 'October 2025' },
-    { link: 'https://sens-ai-careercoach.vercel.app/', date: 'September 2025' },
-    {
-        id: 'websjyoti', name: 'Webs Jyoti - Corporate training website', date: 'June 2025',
-        link: 'https://webs-jyoti-corporate-training.vercel.app/', githubLink: 'https://github.com/GreenHacker420/webs-jyoti-corporate-training',
-        imageUrl: '/images/websjyoti.jpg', techStack: ['Next.js', 'React.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Radix UI'],
-        description: [
-            'A platform for training in data analytics and business intelligence, built during my internship at Webs Jyoti.',
-            'It has an admin dashboard, a career portal and performance analytics, in a responsive design.',
-        ],
-    },
-    {
-        id: 'fan-page', name: 'Diljit Dosanjh fan page', date: 'December 2024',
-        link: 'https://diljitdosanjh.vercel.app/', githubLink: 'https://github.com/mrsandy1965/chilliflakes',
-        imageUrl: '/images/fan-page.jpg', featured: false, techStack: ['HTML', 'Tailwind CSS'],
-        description: ['A fan page for the singer and actor Diljit Dosanjh, with his biography, music, videos and concerts.', 'I designed the layout and keep it responsive on every screen.'],
-    },
 ];

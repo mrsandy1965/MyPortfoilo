@@ -14,7 +14,7 @@ export default defineConfig({
   },
   resolve: {
     alias: Object.fromEntries(
-      ['components', 'constants', 'data', 'lib', 'store', 'windows'].map((name) => [`#${name}`, folder(name)])
+      ['components', 'constants', 'owner', 'lib', 'store', 'windows'].map((name) => [`#${name}`, folder(name)])
     ),
   },
   test: { include: ['tests/**/*.test.js'] },

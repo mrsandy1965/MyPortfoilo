@@ -15,6 +15,7 @@ const HELP = [
     ['activities', 'teams and clubs I have led'],
     ['skills', 'what I work with'],
     ['contact', 'ways to reach me'],
+    ['hire', 'write to me about a role'],
     ['resume', 'open my résumé'],
     ['ls, cd, cat', 'look around the files'],
     ['open <name>', 'open an app or project'],
@@ -83,13 +84,14 @@ const COMMANDS = {
     skills: ({ files }) => ({ out: files['skills.txt'] }),
     contact: ({ files }) => ({ out: files['contact.txt'] }),
     resume: ({ ctx }) => { ctx.openApp('resume'); return { out: ['Opening résumé'] }; },
-    whoami: () => ({ out: ['guest'] }),
+    hire: ({ ctx }) => { ctx.openApp('contact'); return { out: ['Good choice. Opening Contact'] }; },
+    whoami: ({ ctx }) => ({ out: [`guest, looking at the work of ${ctx.profile.name}`] }),
     pwd: ({ cwd }) => ({ out: [['~', ...cwd].join('/')] }),
     date: () => ({ out: [new Date().toString()] }),
     echo: ({ args }) => ({ out: [args.join(' ')] }),
     history: ({ history }) => ({ out: history.map((line, i) => `${String(i + 1).padStart(3)}  ${line}`) }),
     clear: () => ({ clear: true }),
-    sudo: () => ({ out: ['guest is not in the sudoers file.'] }),
+    sudo: ({ args, ctx }) => (args[0] === 'hire' ? COMMANDS.hire({ ctx }) : { out: ['guest is not in the sudoers file.'] }),
 
     ls: ({ args, cwd, files }) => {
         const node = lookup(files, resolvePath(cwd, args[0]));

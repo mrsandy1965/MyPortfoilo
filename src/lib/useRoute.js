@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import useWindowStore, { frontWindow } from '#store/window';
 import { apps } from '#constants';
 
-// Keeps the address in step with the front window, e.g. #/projects/engagecart, so any view can be linked to.
+// Keeps the address in step with the front window, e.g. #/projects/trail-map, so any view can be linked to.
 export const parseHash = (hash) => {
     const [id, ...rest] = hash.replace(/^#\/?/, '').split('/');
     if (!apps.some((app) => app.id === id)) return null;

@@ -23,7 +23,8 @@ Built with **React 19**, **Vite** and **Tailwind CSS v4**, with an **Express** A
 - Search with ⌘K or Ctrl+K. Alt with L, ↑, W or M opens all apps, opens Mission Control, closes a window or minimises it
 - Light and dark appearance, six wallpapers
 - A link for every view, such as `/#/projects/engagecart`
-- Admin for editing all content: open `/#/admin`, or type `admin` in the Terminal
+- A contact form that sends messages to Admin and, if set up, to an email address. Without a database it opens the visitor's email app
+- Admin for projects, skills, photos, links, the bio and visitors' messages: open `/#/admin`, or type `admin` in the Terminal
 - Saved content shows at once, then refreshes from the database
 
 ## Where things are
@@ -36,11 +37,11 @@ src/components/    Desktop, phone home screen, windows, dock, menus, widgets, se
 src/windows/       One file per app
 src/lib/           Visitor's system, workflow engine, game and regression rules, menus, search, routing and text helpers
 src/store/         Content, open windows and visitor settings
-src/data/          Facts from the résumé, and merged pull requests
+src/owner/         Everything about one person: name, introduction, projects, experience, facts, tour
 tests/             Unit and API tests
 ```
 
-Projects, skills, photos, links and the bio are edited in Admin. Experience, education and the introduction are in `src/data/profile.js`. Merged pull requests are in `src/data/contributions.js`, and notes about each live site (such as one that is down) in `src/lib/sites.js`.
+Projects, skills, photos, links and the bio are edited in Admin. Everything else about the person is in `src/owner`, and `npm test` checks it for links that lead nowhere and pictures that are missing. With `admin: false` in `src/owner/profile.js` the site needs no database at all.
 
 ---
 
@@ -48,7 +49,7 @@ Projects, skills, photos, links and the bio are edited in Admin. Experience, edu
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) **v18+**
+- [Node.js](https://nodejs.org/) **v20.19+** (v22.12+ to run the tests)
 - A PostgreSQL database — [Neon](https://neon.tech/) offers a free tier
 
 ---
@@ -68,20 +69,7 @@ npm install
 
 ### 3. Configure environment variables
 
-Create a `.env` file in the **root** of the project:
-
-```env
-# PostgreSQL connection string (required)
-DATABASE_URL="postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require"
-
-# Admin secret for authentication (required for Admin portal)
-ADMIN_SECRET="your_secure_admin_token"
-
-# Cloudinary credentials (required for image uploads)
-CLOUDINARY_CLOUD_NAME="your_cloud_name"
-CLOUDINARY_API_KEY="your_api_key"
-CLOUDINARY_API_SECRET="your_api_secret"
-```
+Copy `.env.example` to `.env` and fill it in. Only `DATABASE_URL` and `ADMIN_SECRET` are needed for Admin.
 
 > **Tip:** Get a free connection string from [Neon](https://neon.tech/). Copy the **Prisma** connection string from your project dashboard.
 
@@ -94,7 +82,7 @@ npx prisma generate
 
 ### 5. Seed the database _(optional)_
 
-Add the default social links from `src/constants/index.js`:
+Add the default social links from `src/owner/profile.js`:
 
 ```bash
 npm run seed
@@ -143,8 +131,13 @@ All endpoints share the site's own address. In development, Vite forwards `/api`
 | `GET` | `/api/gallery` | Fetch all gallery photos |
 | `GET` | `/api/tech-stack` | Fetch tech stack categories |
 | `GET` | `/api/socials` | Fetch social profile links |
-| `POST` | `/api/admin/verify` | Verify admin authentication token |
-| `POST` | `/api/upload` | Upload image to Cloudinary |
+| `GET` | `/api/contact` | Whether visitors' messages can be received |
+| `POST` | `/api/contact` | Send a message, at most five an hour from one address |
+| `POST` | `/api/admin/verify` | Sign in with the password in `X-Admin-Token`; sets a cookie for eight hours |
+| `POST` | `/api/admin/sign-out` | End the session |
+| `POST` | `/api/upload` | Upload a picture to Cloudinary (JPG, PNG, WebP, GIF or AVIF, up to 4 MB) |
+
+Every change needs a session, or the password in `X-Admin-Token`. Ten wrong passwords from one address lock it out for 15 minutes.
 
 ---
 
@@ -173,6 +166,7 @@ All endpoints share the site's own address. In development, Vite forwards `/api`
 | `TechStack` | `category` _(unique)_, `items[]` |
 | `SocialProfile` | `text`, `icon`, `bg`, `link` |
 | `About` | `name`, `subtitle`, `bio[]`, `photos[]` |
+| `Message` | `name`, `email`, `subject`, `text`, `read` |
 
 ---
 
@@ -180,7 +174,7 @@ All endpoints share the site's own address. In development, Vite forwards `/api`
 
 ### Introduction, experience and résumé
 
-Edit `src/data/profile.js`. To change the résumé, replace `public/resume.pdf`. That file is public, so leave out a phone number or address you don't want online.
+Edit the files in `src/owner`. To change the résumé, replace `public/resume.pdf`. That file is public, so leave out a phone number or address you don't want online.
 
 ### Projects, skills, posts, photos, links and bio
 
@@ -198,23 +192,10 @@ The site and the API deploy together as one [Vercel](https://vercel.com/) projec
 
 1. Import the repository into Vercel. `vercel.json` sets the framework and sends `/api` requests to the Express app.
 2. Add `DATABASE_URL`, `ADMIN_SECRET` and the three `CLOUDINARY_` variables to the project's environment variables. Use Neon's **pooled** connection string.
-   If the site moves to another address, set `SITE_URL` too, so sharing previews point to it.
-3. Deploy. The build also saves a copy of the database content into the site, so visitors still see it if the API is down.
+   To get messages by email too, add `RESEND_API_KEY` and `CONTACT_EMAIL`. If the site moves to another address, set `SITE_URL`, so sharing previews point to it.
+3. Run `npx prisma db push` once against the database, so the contact form has a table for messages. Until then it opens the visitor's email app.
+4. Deploy. The build also saves a copy of the database content into the site, so visitors still see it if the API is down.
 
----
+## Licence
 
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome!
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Commit your changes: `git commit -m 'feat: add my feature'`
-4. Push to the branch: `git push origin feature/my-feature`
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-MIT — feel free to use and adapt this for your own portfolio!
+Copyright Sandesh Lendve. The code is public to read and learn from. Please ask before you use it for your own site or product.

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { KINDS, canConnect, runFlow, starterFlow } from '#lib/flow';
 import { useCommand } from '#store/ui';
+import { playground } from '#owner';
 
 const NODE = { w: 200, port: 21 }; // the ports sit in the middle of a step's title
 const BOARD = { w: 1100, h: 640 };
@@ -179,7 +180,7 @@ const Flow = () => {
             <footer className="flow-foot" aria-live="polite">
                 {say ? <p>{say}</p> : link && !link.loose ? <p>Now press the dot on the left of the next step.</p> : (
                     Object.values(run).some(({ end }) => end !== undefined) ? <Timeline nodes={nodes} run={run} />
-                        : <p>Drag from the dot on the right of a step to the next one. Press a line to remove it. NextFlow, my visual workflow builder, runs its steps the same way: together whenever they can. This one is a small new version for this page.</p>
+                        : <p>Drag from the dot on the right of a step to the next one. Press a line to remove it. {playground.flow.about}</p>
                 )}
             </footer>
         </div>

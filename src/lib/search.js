@@ -1,3 +1,4 @@
+import { playground } from '../owner/index.js';
 import { techOf } from './stack.js';
 import { splitProjectName, slugify } from './text.js';
 
@@ -16,7 +17,7 @@ export const buildIndex = ({ content, apps, actions, history = [] }) => {
         }),
         ...apps.filter((a) => a.id !== 'admin').map((a) => ({
             key: `app-${a.id}`, title: a.title, kind: 'App', icon: a.id,
-            words: { resume: 'resume cv pdf', about: 'bio education experience', contact: 'email message hire', photos: 'gallery pictures', browser: 'safari live sites demo', flow: 'nextflow workflow builder canvas ai automation', racer: 'game play react native', regression: 'statistics gradient descent python streamlit', opensource: 'github pull requests mongoose axios merged', activity: 'skills technologies processes' }[a.id] ?? '',
+            words: [{ resume: 'resume cv pdf', about: 'bio education experience', contact: 'email message hire', photos: 'gallery pictures', browser: 'safari live sites demo', flow: 'workflow builder canvas ai automation', racer: 'game play', regression: 'statistics gradient descent', opensource: 'github pull requests merged', activity: 'skills technologies processes' }[a.id], playground[a.id]?.words].filter(Boolean).join(' '),
             open: [a.id, null],
         })),
         ...history.flatMap(({ kind, entries }) => entries.map((entry) => ({

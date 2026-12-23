@@ -9,12 +9,13 @@ import { describeProject, featuredOf } from '../src/lib/sites.js';
 import { layerOf, techIn } from '../src/lib/stack.js';
 import { fit } from '../src/store/window.js';
 import { ago } from '../src/lib/github.js';
-import { contributions, linkOf } from '../src/data/contributions.js';
+import { siteNotes, tour } from '../src/owner/index.js';
 import { apps } from '../src/constants/index.js';
 
+Object.assign(siteNotes, { 'down.example': { down: true }, 'strict.example': { framed: false } });
 const project = (values) => ({ id: 1, name: 'Shop', link: 'https://shop.example/', imageUrl: '/shop.png', techStack: ['React.js', 'Express'], ...values });
 
-describe('NextFlow mini', () => {
+describe('the workflow', () => {
     it('gives the starter flow its answer', async () => {
         const results = await runFlow(starterFlow());
         expect(results.n5.output).toBe('IDEAS START SMALL.\nCONNECTED STEPS MAKE THEM WORK.\n8 words\nConnected');
@@ -136,20 +137,20 @@ describe('windows', () => {
 
 describe('menus', () => {
     const ctx = (front, more) => ({
-        front, apps, windows: front ? { [front]: { open: true } } : {}, name: 'Sandesh Lendve', tour: () => {}, system: { id: 'macos', overview: 'Mission Control' },
+        front, apps, windows: front ? { [front]: { open: true } } : {}, name: 'Sam Doe', tour: () => {}, system: { id: 'macos', overview: 'Mission Control' },
         prefs: { finderView: 'icons' }, send: vi.fn(), openWindow: vi.fn(), ...more,
     });
     const titles = (front) => buildMenus(ctx(front)).map(({ title }) => title);
 
     it('changes with the front app', () => {
-        expect(titles(null)).toEqual(['Sandesh Lendve', 'Desktop', 'File', 'View', 'Window']);
+        expect(titles(null)).toEqual(['Sam Doe', 'Desktop', 'File', 'View', 'Window']);
         expect(titles('terminal')).toContain('Shell');
         expect(titles('racer')).toContain('Game');
     });
 
     it('only offers a live site that works', () => {
         const file = (item) => buildMenus(ctx('projects', { project: item })).find(({ id }) => id === 'file').items;
-        const down = describeProject(project({ link: 'https://event-management-system-lemon-phi.vercel.app/' }));
+        const down = describeProject(project({ link: 'https://down.example/' }));
         expect(file(describeProject(project()))[1].disabled).toBe(false);
         expect(file(down)[1].disabled).toBe(true);
     });
@@ -157,13 +158,13 @@ describe('menus', () => {
 
 describe('sites, notices and tags', () => {
     it('hides a site that is down and features one that works', () => {
-        const items = [project({ link: 'https://event-management-system-lemon-phi.vercel.app/' }), project({ name: 'Works' })].map(describeProject);
+        const items = [project({ link: 'https://down.example/' }), project({ name: 'Works' })].map(describeProject);
         expect(items[0].live).toBeUndefined();
         expect(featuredOf(items, 0).title).toBe('Works');
         expect(featuredOf([])).toBeNull();
-        expect(buildNotices(items).find(({ id }) => id === 'browser').open).toEqual(['browser', 'works']);
+        if (tour.includes('live')) expect(buildNotices(items).find(({ id }) => id === 'browser').open).toEqual(['browser', 'works']);
         expect(buildNotices([]).some(({ id }) => id === 'browser')).toBe(false);
-        expect(describeProject(project({ link: 'https://webs-jyoti-corporate-training.vercel.app/' })).framed).toBe(false);
+        expect(describeProject(project({ link: 'https://strict.example/' })).framed).toBe(false);
     });
 
     it('opens only apps that exist', () => {
@@ -180,9 +181,5 @@ describe('sites, notices and tags', () => {
         const now = Date.parse('2026-12-23T12:00:00Z');
         expect(ago('2026-12-23T09:30:00Z', now)).toBe('2 hours ago');
         expect(ago('2026-12-22T09:30:00Z', now)).toBe('yesterday');
-    });
-
-    it('links every contribution to its pull request', () => {
-        contributions.forEach((item) => expect(linkOf(item)).toMatch(/^https:\/\/github\.com\/(Automattic\/mongoose|axios\/axios)\/pull\/\d+$/));
     });
 });

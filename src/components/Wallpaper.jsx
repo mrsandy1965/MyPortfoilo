@@ -103,7 +103,7 @@ const Shapes = () => (
     </>
 );
 
-/* Hills: the flat-topped ridges around Pune, one behind another. */
+/* Hills: the flat-topped ridges, one behind another. */
 const ridge = (base, height, seed, flat) => {
     const points = range(81, (i) => {
         const x = (i / 80) * WIDTH;

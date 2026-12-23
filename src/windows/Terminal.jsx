@@ -4,14 +4,14 @@ import usePrefs from '#store/prefs';
 import { useCommand } from '#store/ui';
 import useWindowStore, { frontWindow } from '#store/window';
 import { apps } from '#constants';
-import { history as past, moreLinks, profile } from '#data/profile';
+import { history as past, moreLinks, profile } from '#owner';
 import { allProjects } from '#lib/projects';
 import { complete, run } from '#lib/shell';
 import { WALLPAPERS } from '#lib/systems';
 import useStart from '#lib/useStart';
 import { safeHref } from '#lib/text';
 
-const prompt = (cwd) => `guest@sandesh ${['~', ...cwd].join('/')} $`;
+const prompt = (cwd) => `guest@${profile.shortName.toLowerCase()} ${['~', ...cwd].join('/')} $`;
 
 const Line = ({ line, onOpen }) => {
     if (typeof line === 'string') return <p>{line}</p>;

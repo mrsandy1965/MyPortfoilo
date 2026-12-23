@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CAR, ROAD, VIEW, clampToRoad, newRace, playerY, scoreOf, stepRace } from '#lib/racer';
 import { useCommand } from '#store/ui';
 import useWindowStore, { frontWindow } from '#store/window';
+import { playground } from '#owner';
+
+const { title, about, code } = playground.racer;
 
 const BEST = 'portfolio-racer-best';
 const HAND_SPEED = 430; // pixels a second with a key held down
@@ -134,13 +137,13 @@ const Racer = () => {
                 </dl>
                 {phase !== 'racing' && (
                     <div className="racer-card">
-                        <h3>{phase === 'crashed' ? 'Crash!' : 'Car Racer'}</h3>
+                        <h3>{phase === 'crashed' ? 'Crash!' : title}</h3>
                         <p>{phase === 'crashed'
                             ? `You scored ${facts.score}. Your best is ${best}.`
-                            : 'I built this for phones with React Native, where you tilt to steer. Here the arrow keys or your finger steer, and the road gets faster.'}</p>
+                            : about}</p>
                         <button type="button" className="button button-main" onClick={start}>{phase === 'crashed' ? 'Race again' : 'Start'}</button>
                         {canTilt && !tilting && <button type="button" className="button" onClick={tilt}>Steer by tilting</button>}
-                        <a className="link" href="https://github.com/mrsandy1965/car-racer" target="_blank" rel="noopener noreferrer">See the phone version’s code</a>
+                        {code && <a className="link" href={code.href} target="_blank" rel="noopener noreferrer">{code.text}</a>}
                     </div>
                 )}
             </div>

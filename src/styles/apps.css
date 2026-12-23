@@ -622,7 +622,7 @@
 .diff [data-sign="+"] { background: #11402a; }
 .diff [data-sign="-"] { background: #4f1f1b; }
 
-/* ---- NextFlow mini ---- */
+/* ---- Workflow ---- */
 
 .flow {
   display: flex;

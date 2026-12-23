@@ -3,7 +3,7 @@ import { FileText, Github, Linkedin, Mail } from 'lucide-react';
 import Hello from './Hello';
 import useContentStore from '#store/content';
 import useWindowStore from '#store/window';
-import { profile } from '#data/profile';
+import { profile } from '#owner';
 import { sized } from '#lib/image';
 import { safeHref } from '#lib/text';
 

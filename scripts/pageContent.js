@@ -1,11 +1,11 @@
 // Puts the sharing tags and a plain, script-free version of the portfolio into index.html at build time.
 import { existsSync, readFileSync } from 'node:fs';
-import { education, history, moreLinks, profile } from '../src/data/profile.js';
+import { education, history, moreLinks, profile, socials as saved, starter } from '../src/owner/index.js';
 import { allProjects } from '../src/lib/projects.js';
 import { safeHref, splitProjectName } from '../src/lib/text.js';
 
-export const SITE_URL = (process.env.SITE_URL || 'https://my-portfoilo-delta.vercel.app').replace(/\/$/, '');
-const TITLE = 'Sandesh Lendve, full-stack developer';
+export const SITE_URL = (process.env.SITE_URL || profile.siteUrl).replace(/\/$/, '');
+const TITLE = `${profile.name}, ${profile.role}`;
 const CONTENT = new URL('../src/generated/content.json', import.meta.url);
 
 const escape = (text = '') => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -15,8 +15,8 @@ export const buildTags = () => {
     const card = `${SITE_URL}/og.png`;
     const person = {
         '@context': 'https://schema.org', '@type': 'Person', name: profile.name, url: SITE_URL,
-        description: profile.summary, alumniOf: education[0].place,
-        sameAs: ['https://github.com/mrsandy1965', 'https://www.linkedin.com/in/sandesh-lendve'],
+        description: profile.summary, ...(education[0] && { alumniOf: education[0].place }),
+        sameAs: saved.filter(({ link }) => /^https?:/.test(link)).map(({ link }) => link),
     };
     return `<meta name="description" content="${escape(profile.summary)}" />
     <link rel="canonical" href="${SITE_URL}/" />
@@ -53,8 +53,10 @@ export const buildPlainContent = ({ projects = [], techStack = [], socials = [] 
 export const pageContent = () => ({
     name: 'page-content',
     transformIndexHtml: (html) => {
-        const content = existsSync(CONTENT) ? JSON.parse(readFileSync(CONTENT, 'utf8')) : {};
+        const content = profile.admin && existsSync(CONTENT) ? JSON.parse(readFileSync(CONTENT, 'utf8')) : { ...starter, socials: saved };
         return html
+            
+            .replace(/<title>.*?<\/title>/, () => `<title>${escape(TITLE)}</title>`)
             .replace(/<!-- seo:.*?-->/s, () => buildTags())
             .replace('<!-- plain-content -->', () => buildPlainContent(content));
     },

@@ -3,17 +3,19 @@ import { formatDate, hostOf, safeHref, slugify, splitProjectName } from '../src/
 import { sized } from '../src/lib/image.js';
 import { buildIndex, search } from '../src/lib/search.js';
 import { layersOf, projectsWith, techOf } from '../src/lib/stack.js';
-import { history } from '../src/data/profile.js';
+import { spellings } from '../src/owner/index.js';
 import { complete, resolvePath, run } from '../src/lib/shell.js';
 import { buildPlainContent } from '../scripts/pageContent.js';
 import { allProjects } from '../src/lib/projects.js';
 import { WALLPAPERS, detectSystem, resolveSystem, systemsFor } from '../src/lib/systems.js';
 import { apps } from '../src/constants/index.js';
 
+spellings.push('TrailMap');
+const history = [{ id: 'certificates', title: 'Certificates', kind: 'Certificate', entries: [{ title: 'AI For Everyone', place: 'Online', dates: '2025' }] }, { id: 'experience', title: 'Experience', kind: 'Experience', entries: [{ title: 'Junior developer', words: 'internship machine learning', place: 'A studio', dates: '2025', note: ['Taught C++ at the chess club.'] }] }];
 const content = {
     projects: [
-        { id: 1, name: 'MESSMATEE - MESS MANAGEMENT SYSTEM', description: ['Campus dining.'], link: 'https://mess.example', techStack: ['Next.js', 'Prisma'] },
-        { id: 2, name: 'EngageCart', description: ['A shop.'], githubLink: 'https://github.com/x/y', techStack: [] },
+        { id: 1, name: 'TRAILMAP - MAPS FOR AI HIKERS', description: ['Walks near you.'], link: 'https://trail.example', techStack: ['Next.js', 'Prisma'] },
+        { id: 2, name: 'CornerShop', description: ['A shop.'], githubLink: 'https://github.com/x/y', techStack: [] },
     ],
     techStack: [{ category: 'Frontend', items: ['React.js'] }],
     socials: [{ id: 1, text: 'Email', link: 'mailto:a@b.c?subject=Hi' }],
@@ -22,13 +24,13 @@ const content = {
 
 describe('text', () => {
     it('splits and calms project names', () => {
-        expect(splitProjectName('MESSMATEE - MESS MANAGEMENT SYSTEM')).toEqual({ title: 'Messmatee', subtitle: 'Mess Management System' });
+        expect(splitProjectName('TRAILMAP - MAPS FOR AI HIKERS')).toEqual({ title: 'TrailMap', subtitle: 'Maps For AI Hikers' });
         expect(splitProjectName('AI CAREER COACH').title).toBe('AI Career Coach');
-        expect(splitProjectName('EngageCart')).toEqual({ title: 'EngageCart', subtitle: '' });
+        expect(splitProjectName('CornerShop')).toEqual({ title: 'CornerShop', subtitle: '' });
     });
     it('makes slugs, hosts and dates', () => {
         expect(slugify('AI Career Coach')).toBe('ai-career-coach');
-        expect(hostOf('https://www.jsmastery.com/blog')).toBe('jsmastery.com');
+        expect(hostOf('https://www.reading.example/blog')).toBe('reading.example');
         expect(hostOf('nonsense')).toBe('');
         expect(formatDate('2026-03-05')).toBe('March 2026');
         expect(formatDate('last summer')).toBe('last summer');
@@ -53,13 +55,13 @@ describe('images', () => {
 describe('search', () => {
     const index = buildIndex({ content, apps, actions: [], history });
     it('finds projects by name and by technology', () => {
-        expect(search(index, 'mess')[0].title).toBe('Messmatee');
-        expect(search(index, 'prisma')[0].title).toBe('Messmatee');
+        expect(search(index, 'trail')[0].title).toBe('TrailMap');
+        expect(search(index, 'prisma')[0].title).toBe('TrailMap');
         expect(search(index, 'resume')[0].title).toBe('Résumé');
         expect(search(index, 'zzz')).toEqual([]);
     });
     it('finds experience', () => {
-        for (const query of ['internship', 'iris', 'c++', 'machine learning', 'robomaze']) {
+        for (const query of ['internship', 'chess', 'c++', 'machine learning']) {
             expect(search(index, query)[0]?.open[0], query).toBe('about');
         }
     });
@@ -83,21 +85,21 @@ describe('technologies', () => {
 
 describe('terminal', () => {
     const ctx = () => ({
-        content, apps, profile: { name: 'Sandesh Lendve' }, history, wallpapers: WALLPAPERS, systems: systemsFor(false), startSystem: vi.fn(), openApp: vi.fn(), closeApp: vi.fn(),
+        content, apps, profile: { name: 'Sam Doe' }, history, wallpapers: WALLPAPERS, systems: systemsFor(false), startSystem: vi.fn(), openApp: vi.fn(), closeApp: vi.fn(),
         prefs: { setTheme: vi.fn(), setWallpaper: vi.fn() },
     });
     it('walks the files', () => {
-        expect(run('ls projects', { ctx: ctx() }).out).toEqual(['messmatee/', 'engagecart/']);
-        expect(run('cd projects/messmatee', { ctx: ctx() }).cwd).toEqual(['projects', 'messmatee']);
-        expect(run('ls', { ctx: ctx(), cwd: ['projects', 'engagecart'] }).out).toEqual(['readme.md', 'source.url']);
+        expect(run('ls projects', { ctx: ctx() }).out).toEqual(['trailmap/', 'cornershop/']);
+        expect(run('cd projects/trailmap', { ctx: ctx() }).cwd).toEqual(['projects', 'trailmap']);
+        expect(run('ls', { ctx: ctx(), cwd: ['projects', 'cornershop'] }).out).toEqual(['readme.md', 'source.url']);
         expect(run('cat contact.txt', { ctx: ctx() }).out[0].text).toBe('Email: a@b.c');
         expect(run('cd nowhere', { ctx: ctx() }).out[0]).toMatch('no such folder');
         expect(resolvePath(['projects'], '../..')).toEqual([]);
     });
     it('opens apps and projects', () => {
         const c = ctx();
-        run('open engagecart', { ctx: c });
-        expect(c.openApp).toHaveBeenLastCalledWith('projects', 'engagecart');
+        run('open cornershop', { ctx: c });
+        expect(c.openApp).toHaveBeenLastCalledWith('projects', 'cornershop');
         run('open Résumé', { ctx: c });
         expect(c.openApp).toHaveBeenLastCalledWith('resume');
         run('admin', { ctx: c });
@@ -118,8 +120,8 @@ describe('terminal', () => {
     });
     it('completes commands and files', () => {
         expect(complete('proj', { ctx: ctx() })).toBe('projects ');
-        expect(complete('cat projects/mess', { ctx: ctx() })).toBe('cat projects/messmatee/');
-        expect(complete('open eng', { ctx: ctx() })).toBe('open engagecart');
+        expect(complete('cat projects/trail', { ctx: ctx() })).toBe('cat projects/trailmap/');
+        expect(complete('open corn', { ctx: ctx() })).toBe('open cornershop');
     });
 });
 
@@ -128,21 +130,18 @@ describe('plain version of the page', () => {
         const html = buildPlainContent({ ...content, projects: [{ name: '<script>x</script>', link: 'javascript:x' }] });
         expect(html).not.toContain('<script>');
         expect(html).not.toContain('javascript:');
-        expect(buildPlainContent(content)).toContain('Messmatee');
+        expect(buildPlainContent(content)).toContain('TrailMap');
     });
 });
 
 describe('the résumé’s projects', () => {
     it('come first, and the version saved in Admin wins', () => {
-        const saved = [
-            { id: 1, name: 'EngageCart', link: 'https://engage-cart.vercel.app/' },
-            { id: 2, name: 'MESSMATEE', link: 'https://mess-matee.vercel.app/' },
-            { id: 3, name: 'No link' },
-        ];
-        expect(allProjects(saved).map(({ name }) => name)).toEqual(['MESSMATEE', 'Webs Jyoti - Corporate training website', 'Diljit Dosanjh fan page', 'EngageCart', 'No link']);
-        expect(allProjects(saved)[0]).toMatchObject({ id: 2, date: 'October 2025' });
-        const own = { id: 9, name: 'My words', link: 'https://diljitdosanjh.vercel.app' };
-        expect(allProjects([own]).filter(({ link }) => link?.includes('diljit'))).toMatchObject([{ id: 9, name: 'My words' }]);
+        const owned = [{ link: 'https://trail.example/', date: 'October 2025' }, { id: 'zine', name: 'Zine', link: 'https://zine.example/' }];
+        const saved = [{ id: 1, name: 'CornerShop', link: 'https://shop.example/' }, { id: 2, name: 'TRAILMAP', link: 'https://trail.example' }, { id: 3, name: 'No link' }];
+        expect(allProjects(saved, owned).map(({ name }) => name)).toEqual(['TRAILMAP', 'Zine', 'CornerShop', 'No link']);
+        expect(allProjects(saved, owned)[0]).toMatchObject({ id: 2, date: 'October 2025' });
+        const own = { id: 9, name: 'My words', link: 'https://zine.example/' };
+        expect(allProjects([own], owned)).toMatchObject([{ id: 9, name: 'My words' }]);
     });
 });
 

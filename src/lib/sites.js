@@ -1,20 +1,13 @@
+import { siteNotes } from '../owner/index.js';
 import { hostOf, safeHref, slugify, splitProjectName } from './text.js';
-
-// Checked by hand on 23 December 2026. A site not listed here is shown as it is saved.
-const SITES = {
-    // Answers 404: only the server is there, and its database does not respond. Remove this line once it works.
-    'event-management-system-lemon-phi.vercel.app': { down: true },
-    'engage-cart.vercel.app': { note: 'The shop front works. Its product server is offline, so the shelves are empty.' },
-    'webs-jyoti-corporate-training.vercel.app': { framed: false }, // tells browsers not to show it inside another page
-};
 
 export const describeProject = (project) => {
     const { title, subtitle } = splitProjectName(project.name);
-    const host = hostOf(project.link);
-    const site = SITES[host] ?? {};
+    const host = hostOf(project.link) || project.link; // a page of this site has no host of its own
+    const site = siteNotes[host] ?? {};
     return {
         project, title, subtitle, slug: slugify(title), image: project.imageUrl, host,
-        live: site.down ? undefined : safeHref(project.link), framed: site.framed !== false, date: project.date, code: safeHref(project.githubLink), note: site.note,
+        down: !!site.down, live: site.down ? undefined : safeHref(project.link), framed: site.framed !== false, date: project.date, code: safeHref(project.githubLink), note: site.note,
     };
 };
 

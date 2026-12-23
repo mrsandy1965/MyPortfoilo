@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { IconColors } from '#components/AppIcon';
 import Desktop from '#components/Desktop';
 import Launchpad from '#components/Launchpad';
@@ -35,7 +35,8 @@ const App = () => {
     // The saved content is already on screen; this brings in anything newer.
     useEffect(() => { fetchContent(); preloadViews(); }, [fetchContent]);
 
-    useEffect(() => {
+    // Before the first paint, so the page never shows in the wrong colours or jumps into place.
+    useLayoutEffect(() => {
         const root = document.documentElement;
         root.dataset.theme = dark ? 'dark' : 'light';
         root.dataset.system = system.id;

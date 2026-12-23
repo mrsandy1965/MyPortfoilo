@@ -6,7 +6,7 @@ import usePrefs from '#store/prefs';
 import useWindowStore from '#store/window';
 import { useAllApps } from '#lib/useDockApps';
 import { buildIndex, search } from '#lib/search';
-import { history, moreLinks } from '#data/profile';
+import { history, moreLinks, profile } from '#owner';
 import { allProjects } from '#lib/projects';
 import useStart from '#lib/useStart';
 import { safeHref } from '#lib/text';
@@ -24,6 +24,7 @@ const Spotlight = ({ onClose }) => {
     const index = buildIndex({
         content: { ...content, projects: allProjects(content.projects), socials: [...content.socials, ...moreLinks] }, apps, history,
         actions: [
+            { key: 'hire', title: `Email ${profile.shortName}`, words: 'hire job salary available recruit interview offer contact message', icon: 'contact', open: ['contact', null] },
             { key: 'dark', title: 'Switch to dark', words: 'theme appearance night', run: () => setTheme('dark') },
             { key: 'light', title: 'Switch to light', words: 'theme appearance day', run: () => setTheme('light') },
             ...systems.filter(({ id }) => id !== system.id).map(({ id, title }) => ({ key: id, title: `Look like ${title}`, words: 'system theme switch', run: () => start(id) })),
@@ -69,7 +70,12 @@ const Spotlight = ({ onClose }) => {
                         </li>
                     ))}
                 </ul>
-                {!results.length && <p className="empty">Nothing matches “{query}”. Try a skill such as React.</p>}
+                {!results.length && (
+                    <div className="empty">
+                        <p>Nothing here matches “{query}”. You can ask me instead.</p>
+                        <button type="button" className="button button-main" onClick={() => { onClose(); openWindow('contact', null); }}>Email {profile.shortName}</button>
+                    </div>
+                )}
             </div>
         </dialog>
     );

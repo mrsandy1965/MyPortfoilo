@@ -9,12 +9,13 @@ import useUi from '#store/ui';
 import useWindowStore, { frontWindow } from '#store/window';
 import { apps } from '#constants';
 import { views } from '#windows';
+import { profile } from '#owner';
 
 // The first screen has room for these; the rest are under "All apps".
 const HOME = ['flow', 'racer', 'regression', 'opensource', 'browser', 'terminal', 'settings'];
 const DOCK = ['projects', 'about', 'resume', 'contact'];
-const pick = (ids) => ids.map((id) => apps.find((app) => app.id === id));
-const today = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+const pick = (ids) => ids.map((id) => apps.find((app) => app.id === id)).filter(Boolean);
+const today = new Intl.DateTimeFormat(profile.locale, { weekday: 'short', day: 'numeric', month: 'short' });
 
 const Screen = ({ app, android }) => {
     const closeAll = useWindowStore((s) => s.closeAll);
