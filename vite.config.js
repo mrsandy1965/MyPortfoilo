@@ -10,6 +10,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
+    proxy: { '/api': 'http://localhost:3000' },
     headers: {
       // Allow all scripts in dev — removes Segment/Braze CSP warning from Vite's built-in drawer
       'Content-Security-Policy': "default-src * 'unsafe-inline' 'unsafe-eval' data: blob:;",
