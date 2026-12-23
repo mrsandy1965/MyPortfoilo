@@ -2,7 +2,7 @@
 
 A macOS-style interactive developer portfolio built with **React 19**, **Vite**, and **Tailwind CSS v4**, with a live backend powered by **Express** and **PostgreSQL** (via Prisma + Neon).
 
-> Live demo: _coming soon_
+> Live demo: [my-portfoilo-delta.vercel.app](https://my-portfoilo-delta.vercel.app)
 
 ---
 
